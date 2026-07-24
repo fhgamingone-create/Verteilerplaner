@@ -810,7 +810,6 @@ dialog form {
   .overview,
   #warningBox,
   .circuit-list,
-  .material-list,
   .device-actions,
   .table-action,
   #searchInput {
@@ -843,6 +842,60 @@ dialog form {
     box-shadow: none;
     break-inside: avoid;
     page-break-inside: avoid;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .material-list {
+    display: block !important;
+    width: 100%;
+    max-width: none;
+    min-height: 0;
+    margin: 0;
+    padding: 10mm;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .material-list .section-heading {
+    align-items: center;
+    margin-bottom: 7mm;
+    padding-bottom: 4mm;
+    border-bottom: 2px solid #344054;
+  }
+
+  .material-list .section-heading .eyebrow {
+    color: #344054;
+  }
+
+  .material-list .section-heading h2 {
+    font-size: 22pt;
+  }
+
+  .material-list .material-total {
+    min-width: 42mm;
+    border-color: #98a2b3;
+    background: white;
+    padding: 3mm 4mm;
+  }
+
+  .material-list .material-groups {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5mm;
+  }
+
+  .material-list .material-group {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    background: white;
+  }
+
+  .material-list .material-group-heading,
+  .material-list .material-item {
+    padding: 3mm 4mm;
   }
 
   .rail-row {
@@ -1183,7 +1236,7 @@ body.device-drag-active * {
       <p class="eyebrow">GitHub-Pages-Prototyp</p>
       <div class="title-line">
         <h1>Schaltschrank-Planer</h1>
-        <span id="appVersion" class="version-badge">Version 2.7.0</span>
+        <span id="appVersion" class="version-badge">Version 2.7.1</span>
       </div>
       <p class="subtitle">Verteiler auswählen, Geräte einplanen und Stromkreise dokumentieren.</p>
     </div>
@@ -1404,7 +1457,7 @@ body.device-drag-active * {
   </dialog>
 
   <script>
-const APP_VERSION = "2.7.0";
+const APP_VERSION = "2.7.1";
 const STORAGE_KEY = "schaltschrank-planer-v7";
 const LEGACY_STORAGE_KEYS = [
   "schaltschrank-planer-v6",
