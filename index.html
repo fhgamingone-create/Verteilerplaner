@@ -461,6 +461,150 @@ label {
   pointer-events: none;
 }
 
+.material-list {
+  margin-top: 1rem;
+}
+
+.material-total {
+  min-width: 112px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-soft);
+  padding: .65rem .85rem;
+  text-align: right;
+}
+
+.material-total span {
+  display: block;
+  color: var(--muted);
+  font-size: .74rem;
+}
+
+.material-total strong {
+  font-size: 1.2rem;
+}
+
+.material-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+  gap: .85rem;
+}
+
+.material-group {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--surface-soft);
+}
+
+.material-group-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  border-bottom: 1px solid var(--line);
+  background: white;
+  padding: .75rem .85rem;
+}
+
+.material-group-heading h3 {
+  margin: 0;
+  font-size: .95rem;
+}
+
+.material-group-heading strong {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  min-height: 26px;
+  border-radius: 999px;
+  background: #e8efff;
+  color: var(--accent-strong);
+  font-size: .8rem;
+  padding: .15rem .5rem;
+}
+
+.material-items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.material-item {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .65rem;
+  padding: .68rem .85rem;
+}
+
+.material-item + .material-item {
+  border-top: 1px solid var(--line);
+}
+
+.material-dot {
+  width: 10px;
+  height: 10px;
+  border: 1px solid rgba(21, 32, 51, .25);
+  border-radius: 50%;
+  background: #98a2b3;
+}
+
+.material-dot.standard-terminal {
+  background: #79be6b;
+}
+
+.material-dot.neutral-terminal {
+  background: #5aa7e8;
+}
+
+.material-dot.breaker {
+  background: #7ea5ef;
+}
+
+.material-dot.other {
+  background: #c5ccd7;
+}
+
+.material-item-text {
+  min-width: 0;
+}
+
+.material-item-text strong,
+.material-item-text small {
+  display: block;
+}
+
+.material-item-text strong {
+  overflow: hidden;
+  font-size: .85rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.material-item-text small {
+  color: var(--muted);
+  font-size: .7rem;
+  margin-top: .12rem;
+}
+
+.material-count {
+  min-width: 34px;
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 850;
+  text-align: right;
+}
+
+.material-empty {
+  color: var(--muted);
+  font-size: .8rem;
+  padding: .9rem;
+  text-align: center;
+}
+
 .circuit-list {
   margin-top: 1rem;
 }
@@ -631,6 +775,14 @@ dialog form {
   .cabinet {
     overflow-x: auto;
   }
+
+  .material-groups {
+    grid-template-columns: 1fr;
+  }
+
+  .material-total {
+    text-align: left;
+  }
 }
 
 @page {
@@ -658,6 +810,7 @@ dialog form {
   .overview,
   #warningBox,
   .circuit-list,
+  .material-list,
   .device-actions,
   .table-action,
   #searchInput {
@@ -1030,7 +1183,7 @@ body.device-drag-active * {
       <p class="eyebrow">GitHub-Pages-Prototyp</p>
       <div class="title-line">
         <h1>Schaltschrank-Planer</h1>
-        <span id="appVersion" class="version-badge">Version 2.6.2</span>
+        <span id="appVersion" class="version-badge">Version 2.7.0</span>
       </div>
       <p class="subtitle">Verteiler auswählen, Geräte einplanen und Stromkreise dokumentieren.</p>
     </div>
@@ -1163,6 +1316,20 @@ body.device-drag-active * {
 
       <section id="cabinet" class="cabinet" aria-label="Verteileransicht"></section>
 
+      <section class="panel material-list" aria-labelledby="materialListTitle">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Auswertung</p>
+            <h2 id="materialListTitle">Stückliste</h2>
+          </div>
+          <div class="material-total">
+            <span>Geräte gesamt</span>
+            <strong id="materialTotal">0</strong>
+          </div>
+        </div>
+        <div id="materialListContent" class="material-groups"></div>
+      </section>
+
       <section class="panel circuit-list">
         <div class="section-heading">
           <div>
@@ -1237,7 +1404,7 @@ body.device-drag-active * {
   </dialog>
 
   <script>
-const APP_VERSION = "2.6.2";
+const APP_VERSION = "2.7.0";
 const STORAGE_KEY = "schaltschrank-planer-v7";
 const LEGACY_STORAGE_KEYS = [
   "schaltschrank-planer-v6",
@@ -1285,6 +1452,8 @@ const els = {
   usedTe: document.querySelector("#usedTe"),
   freeTe: document.querySelector("#freeTe"),
   warningBox: document.querySelector("#warningBox"),
+  materialTotal: document.querySelector("#materialTotal"),
+  materialListContent: document.querySelector("#materialListContent"),
   deviceTableBody: document.querySelector("#deviceTableBody"),
   searchInput: document.querySelector("#searchInput"),
   saveBtn: document.querySelector("#saveBtn"),
@@ -1378,6 +1547,7 @@ function render() {
   updateRowSelectors();
   renderOverview();
   renderCabinet();
+  renderMaterialList();
   renderTable();
   saveToLocalStorage();
 }
@@ -1666,6 +1836,148 @@ function renderCabinet() {
     row.append(label, grid, status);
     els.cabinet.appendChild(row);
   }
+}
+
+const BREAKER_MATERIAL_LABELS = new Map([
+  ["c13-1n", "Automat C13 1+N"],
+  ["c16-1n", "Automat C16 1+N"],
+  ["c13", "Automat C13"],
+  ["c16", "Automat C16"],
+  ["c16-3p", "Automat C16 3-polig"]
+]);
+
+function inferBreakerMaterialKey(device) {
+  const templateId = String(device.templateId || "").trim().toLowerCase();
+  if (BREAKER_MATERIAL_LABELS.has(templateId)) return templateId;
+
+  const text = `${templateId} ${device.label || ""}`
+    .toLocaleLowerCase("de-DE")
+    .replace(/\s+/g, " ");
+
+  if (/c16.*(3\s*-?\s*pol|dreipol|3p)/.test(text)) return "c16-3p";
+  if (/c13.*(1\s*\+\s*n|1n)/.test(text)) return "c13-1n";
+  if (/c16.*(1\s*\+\s*n|1n)/.test(text)) return "c16-1n";
+  if (/c13/.test(text)) return "c13";
+  if (/c16/.test(text)) return "c16";
+  return null;
+}
+
+function materialLabelForOtherDevice(device) {
+  const templateId = String(device.templateId || "").trim().toLowerCase();
+  const kind = String(device.kind || "").trim().toLowerCase();
+  const labels = {
+    fi: "FI / RCD",
+    shelly: "Shelly",
+    main: "Hauptschalter",
+    surge: "Überspannungsschutz",
+    contactor: "Schütz",
+    reserve: "Reserve"
+  };
+
+  return labels[templateId]
+    || labels[kind]
+    || String(device.label || "Eigenes Gerät").trim()
+    || "Eigenes Gerät";
+}
+
+function materialItemHtml({ label, count, detail = "", dotClass = "other" }) {
+  return `
+    <li class="material-item">
+      <span class="material-dot ${dotClass}" aria-hidden="true"></span>
+      <span class="material-item-text">
+        <strong title="${escapeHtml(label)}">${escapeHtml(label)}</strong>
+        ${detail ? `<small>${escapeHtml(detail)}</small>` : ""}
+      </span>
+      <span class="material-count">${count}</span>
+    </li>
+  `;
+}
+
+function materialGroupHtml(title, entries) {
+  const total = entries.reduce((sum, entry) => sum + entry.count, 0);
+  return `
+    <section class="material-group">
+      <div class="material-group-heading">
+        <h3>${escapeHtml(title)}</h3>
+        <strong aria-label="${total} Stück">${total}</strong>
+      </div>
+      ${entries.length
+        ? `<ul class="material-items">${entries.map(materialItemHtml).join("")}</ul>`
+        : `<div class="material-empty">Noch keine Einträge</div>`}
+    </section>
+  `;
+}
+
+function renderMaterialList() {
+  if (!els.materialListContent || !els.materialTotal) return;
+
+  const terminals = state.devices.filter(device => device.kind === "terminal");
+  const neutralTerminals = terminals.filter(isNeutralTerminal);
+  const standardTerminals = terminals.filter(device => !isNeutralTerminal(device));
+  const assignedStandardTerminals = standardTerminals.filter(isTerminalAssigned).length;
+  const freeStandardTerminals = standardTerminals.length - assignedStandardTerminals;
+
+  const terminalEntries = [
+    {
+      label: "Standardklemmen",
+      count: standardTerminals.length,
+      detail: `${freeStandardTerminals} frei · ${assignedStandardTerminals} belegt`,
+      dotClass: "standard-terminal"
+    },
+    {
+      label: "N-Klemmen (blau)",
+      count: neutralTerminals.length,
+      detail: "Aufgabe/Funktion: Nulleiter",
+      dotClass: "neutral-terminal"
+    }
+  ];
+
+  const breakerCounts = new Map();
+  const unknownBreakers = new Map();
+  state.devices
+    .filter(device => device.kind === "ls")
+    .forEach(device => {
+      const key = inferBreakerMaterialKey(device);
+      if (key) {
+        breakerCounts.set(key, (breakerCounts.get(key) || 0) + 1);
+      } else {
+        const label = String(device.label || "Automat").trim() || "Automat";
+        unknownBreakers.set(label, (unknownBreakers.get(label) || 0) + 1);
+      }
+    });
+
+  const breakerEntries = [...BREAKER_MATERIAL_LABELS.entries()]
+    .filter(([key]) => (breakerCounts.get(key) || 0) > 0)
+    .map(([key, label]) => ({
+      label,
+      count: breakerCounts.get(key),
+      dotClass: "breaker"
+    }));
+
+  [...unknownBreakers.entries()]
+    .sort(([a], [b]) => a.localeCompare(b, "de"))
+    .forEach(([label, count]) => {
+      breakerEntries.push({ label, count, dotClass: "breaker" });
+    });
+
+  const otherCounts = new Map();
+  state.devices
+    .filter(device => device.kind !== "terminal" && device.kind !== "ls")
+    .forEach(device => {
+      const label = materialLabelForOtherDevice(device);
+      otherCounts.set(label, (otherCounts.get(label) || 0) + 1);
+    });
+
+  const otherEntries = [...otherCounts.entries()]
+    .sort(([a], [b]) => a.localeCompare(b, "de"))
+    .map(([label, count]) => ({ label, count, dotClass: "other" }));
+
+  els.materialTotal.textContent = String(state.devices.length);
+  els.materialListContent.innerHTML = [
+    materialGroupHtml("Klemmen", terminalEntries),
+    materialGroupHtml("Automaten", breakerEntries),
+    materialGroupHtml("Weitere Geräte", otherEntries)
+  ].join("");
 }
 
 function renderTable() {
