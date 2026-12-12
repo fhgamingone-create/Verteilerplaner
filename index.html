@@ -705,6 +705,17 @@ dialog form {
   margin: 0;
 }
 
+.edit-device-position {
+  margin-top: .2rem;
+  color: var(--muted);
+  font-size: .82rem;
+  font-weight: 700;
+}
+
+.edit-device-position strong {
+  color: var(--accent);
+}
+
 .dialog-actions {
   justify-content: flex-end;
   margin-top: 1.2rem;
@@ -809,7 +820,6 @@ dialog form {
   .sidebar,
   .overview,
   #warningBox,
-  .circuit-list,
   .device-actions,
   .table-action,
   #searchInput {
@@ -896,6 +906,79 @@ dialog form {
   .material-list .material-group-heading,
   .material-list .material-item {
     padding: 3mm 4mm;
+  }
+
+  .material-list {
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .circuit-list {
+    display: block !important;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 8mm 6mm;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    break-before: page;
+    page-break-before: always;
+  }
+
+  .circuit-list .section-heading {
+    align-items: center;
+    margin-bottom: 5mm;
+    padding-bottom: 3mm;
+    border-bottom: 2px solid #344054;
+  }
+
+  .circuit-list .section-heading .eyebrow {
+    color: #344054;
+  }
+
+  .circuit-list .section-heading h2 {
+    font-size: 19pt;
+  }
+
+  .circuit-list .table-wrap {
+    overflow: visible;
+  }
+
+  .circuit-list table {
+    width: 100%;
+    table-layout: fixed;
+    font-size: 8.5pt;
+  }
+
+  .circuit-list th,
+  .circuit-list td {
+    padding: 2.2mm 2mm;
+    overflow-wrap: anywhere;
+  }
+
+  .circuit-list th:nth-child(1),
+  .circuit-list td:nth-child(1) { width: 7%; }
+  .circuit-list th:nth-child(2),
+  .circuit-list td:nth-child(2) { width: 17%; }
+  .circuit-list th:nth-child(3),
+  .circuit-list td:nth-child(3) { width: 22%; }
+  .circuit-list th:nth-child(4),
+  .circuit-list td:nth-child(4) { width: 9%; }
+  .circuit-list th:nth-child(5),
+  .circuit-list td:nth-child(5) { width: 18%; }
+  .circuit-list th:nth-child(6),
+  .circuit-list td:nth-child(6) { width: 27%; }
+  .circuit-list th:nth-child(7),
+  .circuit-list td:nth-child(7) { display: none; }
+
+  .circuit-list thead {
+    display: table-header-group;
+  }
+
+  .circuit-list tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 
   .rail-row {
@@ -1371,7 +1454,7 @@ body.device-drag-active * {
       <p class="eyebrow">GitHub-Pages-Prototyp</p>
       <div class="title-line">
         <h1>Schaltschrank-Planer</h1>
-        <span id="appVersion" class="version-badge">Version 2.7.1</span>
+        <span id="appVersion" class="version-badge">Version 2.8.2</span>
       </div>
       <p class="subtitle">Verteiler auswählen, Geräte einplanen und Stromkreise dokumentieren.</p>
     </div>
@@ -1550,7 +1633,10 @@ body.device-drag-active * {
   <dialog id="editDialog">
     <form id="editForm">
       <div class="dialog-heading">
-        <h2>Gerät bearbeiten</h2>
+        <div>
+          <h2 id="editDialogTitle">Gerät bearbeiten</h2>
+          <div id="editDevicePosition" class="edit-device-position" hidden></div>
+        </div>
         <button id="closeEditBtn" type="button" class="icon-button" aria-label="Dialog schließen">×</button>
       </div>
       <input id="editId" type="hidden">
@@ -1608,7 +1694,7 @@ body.device-drag-active * {
   </dialog>
 
   <script>
-const APP_VERSION = "2.8.0";
+const APP_VERSION = "2.8.2";
 const STORAGE_KEY = "schaltschrank-planer-v8";
 const LEGACY_STORAGE_KEYS = [
   "schaltschrank-planer-v7",
@@ -1669,6 +1755,8 @@ const els = {
   clearBtn: document.querySelector("#clearBtn"),
   appVersion: document.querySelector("#appVersion"),
   editDialog: document.querySelector("#editDialog"),
+  editDialogTitle: document.querySelector("#editDialogTitle"),
+  editDevicePosition: document.querySelector("#editDevicePosition"),
   editForm: document.querySelector("#editForm"),
   editId: document.querySelector("#editId"),
   editLabel: document.querySelector("#editLabel"),
@@ -2627,6 +2715,24 @@ function openEdit(id) {
   if (!device) return;
 
   editPlacementSnapshot = capturePlacementSnapshot();
+
+  if (device.kind === "terminal") {
+    const terminals = getRowDevices(device.row).filter(item => item.kind === "terminal");
+    const terminalIndex = terminals.findIndex(item => item.id === device.id);
+    const terminalNumber = terminalIndex >= 0 ? terminalIndex + 1 : "?";
+    if (els.editDialogTitle) els.editDialogTitle.textContent = `Klemme ${terminalNumber} bearbeiten`;
+    if (els.editDevicePosition) {
+      els.editDevicePosition.hidden = false;
+      els.editDevicePosition.innerHTML = `Reihe <strong>${device.row + 1}</strong> · Klemme <strong>${terminalNumber}</strong>`;
+    }
+  } else {
+    if (els.editDialogTitle) els.editDialogTitle.textContent = "Gerät bearbeiten";
+    if (els.editDevicePosition) {
+      els.editDevicePosition.hidden = true;
+      els.editDevicePosition.textContent = "";
+    }
+  }
+
   els.editId.value = device.id;
   els.editLabel.value = device.label;
   els.editWidth.value = roundTe(device.widthTe);
