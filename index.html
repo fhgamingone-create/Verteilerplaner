@@ -1042,6 +1042,25 @@ dialog form {
   display: none;
 }
 
+/* Fortlaufende Klemmennummer oben platzieren. Die Brücke liegt mittig und
+   bleibt dadurch klar von der Nummer getrennt. */
+.device.is-narrow[data-kind="terminal"] .device-title {
+  position: absolute;
+  top: 3px;
+  right: 1px;
+  left: 1px;
+  z-index: 10;
+  display: block;
+  overflow: visible;
+  color: currentColor;
+  font-size: .54rem;
+  font-weight: 800;
+  line-height: 1;
+  text-align: center;
+  text-overflow: clip;
+  white-space: nowrap;
+}
+
 .device.is-dragging {
   opacity: .45;
 }
@@ -1111,30 +1130,23 @@ body.device-drag-active * {
   outline-color: rgba(21, 95, 168, .42);
 }
 
+/* Brücken liegen mittig durch die Klemmen. Die Klemmennummer sitzt oben
+   und überlappt dadurch nicht mit der Brückendarstellung. */
 .device[data-kind="terminal"].has-bridge::before {
-  content: "";
-  position: absolute;
-  z-index: 8;
-  top: 2px;
-  left: 2px;
-  right: 2px;
-  height: 4px;
-  border-radius: 999px;
-  background: #d97706;
-  box-shadow: 0 0 0 1px rgba(120, 53, 15, .28);
-  pointer-events: none;
+  display: none;
 }
 
 .terminal-bridge {
   position: absolute;
   z-index: 9;
-  top: 6px;
+  top: 50%;
   height: 4px;
   min-width: 4px;
   border-radius: 999px;
   background: #d97706;
   box-shadow: 0 0 0 1px rgba(120, 53, 15, .28);
   pointer-events: none;
+  transform: translateY(-50%);
 }
 
 .terminal-bridge::before,
@@ -1456,7 +1468,7 @@ body.device-drag-active * {
       <p class="eyebrow">GitHub-Pages-Prototyp</p>
       <div class="title-line">
         <h1>Schaltschrank-Planer</h1>
-        <span id="appVersion" class="version-badge">Version 2.8.2</span>
+        <span id="appVersion" class="version-badge">Version 2.8.5</span>
       </div>
       <p class="subtitle">Verteiler auswählen, Geräte einplanen und Stromkreise dokumentieren.</p>
     </div>
@@ -1696,7 +1708,7 @@ body.device-drag-active * {
   </dialog>
 
   <script>
-const APP_VERSION = "2.8.3";
+const APP_VERSION = "2.8.5";
 const STORAGE_KEY = "schaltschrank-planer-v8";
 const LEGACY_STORAGE_KEYS = [
   "schaltschrank-planer-v7",
