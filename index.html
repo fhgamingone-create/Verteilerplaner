@@ -1031,8 +1031,10 @@ dialog form {
 }
 
 .device.is-narrow .device-title {
-  font-size: .62rem;
+  font-size: .58rem;
+  line-height: 1;
   text-align: center;
+  white-space: nowrap;
 }
 
 .device.is-narrow .device-meta,
@@ -1694,7 +1696,7 @@ body.device-drag-active * {
   </dialog>
 
   <script>
-const APP_VERSION = "2.8.2";
+const APP_VERSION = "2.8.3";
 const STORAGE_KEY = "schaltschrank-planer-v8";
 const LEGACY_STORAGE_KEYS = [
   "schaltschrank-planer-v7",
@@ -2083,15 +2085,23 @@ function bridgePartnerId(bridge, deviceId) {
   return bridge.a === String(deviceId) ? bridge.b : bridge.a;
 }
 
+function terminalNumber(device) {
+  if (!device || device.kind !== "terminal") return null;
+  const terminals = [...state.devices]
+    .filter(item => item.kind === "terminal")
+    .sort((a, b) => a.row - b.row || (a.order ?? 0) - (b.order ?? 0));
+  const terminalIndex = terminals.findIndex(item => item.id === device.id);
+  return terminalIndex >= 0 ? terminalIndex + 1 : null;
+}
+
 function terminalDisplayName(device) {
   if (!device) return "Unbekannte Klemme";
-  const terminals = getRowDevices(device.row).filter(item => item.kind === "terminal");
-  const terminalIndex = terminals.findIndex(item => item.id === device.id);
+  const number = terminalNumber(device);
   const details = [device.circuit, device.function]
     .map(value => String(value || "").trim())
     .filter(Boolean)
     .slice(0, 2);
-  return `Klemme ${terminalIndex >= 0 ? terminalIndex + 1 : "?"}${details.length ? ` · ${details.join(" · ")}` : ""}`;
+  return `Klemme ${number ?? "?"}${details.length ? ` · ${details.join(" · ")}` : ""}`;
 }
 
 function renderBridgeEditor(device) {
@@ -2240,8 +2250,12 @@ function renderCabinet() {
         ...bridgeTitles
       ].filter(Boolean).join("\n");
 
+      const tileTitle = device.kind === "terminal"
+        ? String(terminalNumber(device) ?? "?")
+        : (isNarrow ? "K" : device.label);
+
       card.innerHTML = `
-        <strong class="device-title">${escapeHtml(isNarrow ? "K" : device.label)}</strong>
+        <strong class="device-title">${escapeHtml(tileTitle)}</strong>
         <span class="device-meta">${escapeHtml(device.circuit || formatTe(device.widthTe))}</span>
         <div class="device-actions">
           <button type="button" data-action="edit">Bearbeiten</button>
@@ -2492,7 +2506,7 @@ function renderTable() {
     tr.innerHTML = `
       <td>${device.row + 1}</td>
       <td>${escapeHtml(device.circuit || "–")}</td>
-      <td><strong>${escapeHtml(device.label)}</strong>${device.note ? `<br><small>${escapeHtml(device.note)}</small>` : ""}</td>
+      <td><strong>${escapeHtml(device.kind === "terminal" ? `Klemme ${terminalNumber(device) ?? "?"} · ${device.label}` : device.label)}</strong>${device.note ? `<br><small>${escapeHtml(device.note)}</small>` : ""}</td>
       <td>${formatTe(device.widthTe)}</td>
       <td>${escapeHtml(device.function || "–")}</td>
       <td>${escapeHtml(device.connected || "–")}</td>
@@ -2717,13 +2731,11 @@ function openEdit(id) {
   editPlacementSnapshot = capturePlacementSnapshot();
 
   if (device.kind === "terminal") {
-    const terminals = getRowDevices(device.row).filter(item => item.kind === "terminal");
-    const terminalIndex = terminals.findIndex(item => item.id === device.id);
-    const terminalNumber = terminalIndex >= 0 ? terminalIndex + 1 : "?";
-    if (els.editDialogTitle) els.editDialogTitle.textContent = `Klemme ${terminalNumber} bearbeiten`;
+    const number = terminalNumber(device) ?? "?";
+    if (els.editDialogTitle) els.editDialogTitle.textContent = `Klemme ${number} bearbeiten`;
     if (els.editDevicePosition) {
       els.editDevicePosition.hidden = false;
-      els.editDevicePosition.innerHTML = `Reihe <strong>${device.row + 1}</strong> · Klemme <strong>${terminalNumber}</strong>`;
+      els.editDevicePosition.innerHTML = `Klemme <strong>${number}</strong> · Reihe <strong>${device.row + 1}</strong>`;
     }
   } else {
     if (els.editDialogTitle) els.editDialogTitle.textContent = "Gerät bearbeiten";
