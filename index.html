@@ -1165,6 +1165,93 @@ body.device-drag-active * {
 .terminal-bridge::before { left: -4px; }
 .terminal-bridge::after { right: -4px; }
 
+
+/* Shelly-Zuordnung: Ein Shelly bekommt eine frei wählbare Farbe. Zugeordnete
+   Klemmen übernehmen dieselbe Farbwelt, damit Stromkreisgruppen sofort sichtbar sind. */
+.assignment-editor {
+  margin-top: 1rem;
+  border: 1px solid #b8c7e6;
+  border-radius: 12px;
+  background: #f7f9ff;
+  padding: .9rem;
+}
+
+.assignment-editor-heading strong,
+.assignment-editor-heading small {
+  display: block;
+}
+
+.assignment-editor-heading small,
+.assignment-hint {
+  color: var(--muted);
+  font-size: .78rem;
+}
+
+.color-picker-row {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  gap: .65rem;
+  align-items: center;
+}
+
+.color-picker-row input[type="color"] {
+  width: 58px;
+  min-height: 44px;
+  padding: 3px;
+  cursor: pointer;
+}
+
+.color-value {
+  color: #344054;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: .85rem;
+  font-weight: 700;
+}
+
+.assignment-preview {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  min-height: 34px;
+  margin-top: .65rem;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: white;
+  padding: .45rem .6rem;
+  color: #475467;
+  font-size: .8rem;
+}
+
+.assignment-preview-swatch {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  border: 1px solid rgba(16, 24, 40, .25);
+  border-radius: 5px;
+  background: #a7dff2;
+}
+
+.device.has-assignment-color {
+  background-image: none;
+}
+
+.device.has-assignment-color .device-meta {
+  color: inherit;
+  opacity: .8;
+}
+
+/* Bei zugeordneten Klemmen zeigt ein schmaler unterer Statusstrich weiterhin,
+   ob die Klemme frei (grün), belegt (rot) oder N-Leiter (blau) ist. */
+.device[data-kind="terminal"].has-assignment-color {
+  box-shadow: inset 0 -4px 0 #397a31, 0 2px 5px rgba(16, 24, 40, .22);
+}
+.device[data-kind="terminal"].has-assignment-color.is-assigned {
+  box-shadow: inset 0 -4px 0 #a8271d, 0 2px 5px rgba(16, 24, 40, .22);
+}
+.device[data-kind="terminal"].has-assignment-color.is-neutral {
+  box-shadow: inset 0 -4px 0 #155fa8, 0 2px 5px rgba(16, 24, 40, .22);
+}
+
 .bridge-editor {
   margin-top: 1rem;
   border: 1px solid #f1c27d;
@@ -1468,7 +1555,7 @@ body.device-drag-active * {
       <p class="eyebrow">GitHub-Pages-Prototyp</p>
       <div class="title-line">
         <h1>Schaltschrank-Planer</h1>
-        <span id="appVersion" class="version-badge">Version 2.8.5</span>
+        <span id="appVersion" class="version-badge">Version 2.9.0</span>
       </div>
       <p class="subtitle">Verteiler auswählen, Geräte einplanen und Stromkreise dokumentieren.</p>
     </div>
@@ -1681,6 +1768,31 @@ body.device-drag-active * {
       <label for="editNote">Notiz</label>
       <textarea id="editNote" rows="3" maxlength="300"></textarea>
 
+      <section id="shellyColorSection" class="assignment-editor" hidden>
+        <div class="assignment-editor-heading">
+          <strong>Shelly-Zuordnungsfarbe</strong>
+          <small>Diese Farbe wird auch für alle diesem Shelly zugeordneten Klemmen verwendet.</small>
+        </div>
+        <label for="editShellyColor">Farbe auswählen</label>
+        <div class="color-picker-row">
+          <input id="editShellyColor" type="color" value="#a7dff2">
+          <span id="editShellyColorValue" class="color-value">#A7DFF2</span>
+        </div>
+      </section>
+
+      <section id="terminalShellySection" class="assignment-editor" hidden>
+        <div class="assignment-editor-heading">
+          <strong>Shelly-Zuordnung</strong>
+          <small>Die Klemme übernimmt die Zuordnungsfarbe des ausgewählten Shellys.</small>
+        </div>
+        <label for="editShellyAssignment">Zugehöriger Shelly</label>
+        <select id="editShellyAssignment"></select>
+        <div id="terminalShellyPreview" class="assignment-preview">
+          <span id="terminalShellySwatch" class="assignment-preview-swatch"></span>
+          <span id="terminalShellyPreviewText">Keine Shelly-Zuordnung</span>
+        </div>
+      </section>
+
       <section id="bridgeSection" class="bridge-editor" hidden>
         <div class="bridge-editor-heading">
           <div>
@@ -1708,7 +1820,7 @@ body.device-drag-active * {
   </dialog>
 
   <script>
-const APP_VERSION = "2.8.5";
+const APP_VERSION = "2.9.0";
 const STORAGE_KEY = "schaltschrank-planer-v8";
 const LEGACY_STORAGE_KEYS = [
   "schaltschrank-planer-v7",
@@ -1722,6 +1834,7 @@ const LEGACY_STORAGE_KEYS = [
 const MM_PER_TE = 18;
 const GRID_UNITS_PER_TE = 100;
 const PHOENIX_PT25_TWIN_TE = 0.28;
+const DEFAULT_SHELLY_COLOR = "#a7dff2";
 
 const state = {
   cabinet: {
@@ -1780,6 +1893,14 @@ const els = {
   editFunction: document.querySelector("#editFunction"),
   editConnected: document.querySelector("#editConnected"),
   editNote: document.querySelector("#editNote"),
+  shellyColorSection: document.querySelector("#shellyColorSection"),
+  editShellyColor: document.querySelector("#editShellyColor"),
+  editShellyColorValue: document.querySelector("#editShellyColorValue"),
+  terminalShellySection: document.querySelector("#terminalShellySection"),
+  editShellyAssignment: document.querySelector("#editShellyAssignment"),
+  terminalShellyPreview: document.querySelector("#terminalShellyPreview"),
+  terminalShellySwatch: document.querySelector("#terminalShellySwatch"),
+  terminalShellyPreviewText: document.querySelector("#terminalShellyPreviewText"),
   bridgeSection: document.querySelector("#bridgeSection"),
   bridgeTarget: document.querySelector("#bridgeTarget"),
   addBridgeBtn: document.querySelector("#addBridgeBtn"),
@@ -1811,6 +1932,130 @@ function formatTe(value) {
 
 function uid() {
   return crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`;
+}
+
+
+function normalizeHexColor(value, fallback = DEFAULT_SHELLY_COLOR) {
+  const color = String(value || "").trim();
+  return /^#[0-9a-f]{6}$/i.test(color) ? color.toLowerCase() : fallback;
+}
+
+function mixHexWithWhite(hex, whiteRatio = 0.5) {
+  const safe = normalizeHexColor(hex);
+  const raw = safe.slice(1);
+  const channels = [0, 2, 4].map(index => parseInt(raw.slice(index, index + 2), 16));
+  const mixed = channels.map(channel => Math.round(channel * (1 - whiteRatio) + 255 * whiteRatio));
+  return `#${mixed.map(value => value.toString(16).padStart(2, "0")).join("")}`;
+}
+
+function contrastTextColor(hex) {
+  const safe = normalizeHexColor(hex);
+  const raw = safe.slice(1);
+  const [r, g, b] = [0, 2, 4].map(index => parseInt(raw.slice(index, index + 2), 16));
+  const luminance = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+  return luminance < 0.48 ? "#ffffff" : "#102038";
+}
+
+function getShellyDevices() {
+  return [...state.devices]
+    .filter(device => device.kind === "shelly")
+    .sort((a, b) => a.row - b.row || (a.order ?? 0) - (b.order ?? 0));
+}
+
+function shellyNumber(device) {
+  if (!device || device.kind !== "shelly") return null;
+  const index = getShellyDevices().findIndex(item => item.id === device.id);
+  return index >= 0 ? index + 1 : null;
+}
+
+function shellyDisplayName(device) {
+  if (!device) return "Shelly";
+  const number = shellyNumber(device) ?? "?";
+  const detail = device.circuit || (device.label && device.label.toLowerCase() !== "shelly" ? device.label : "");
+  return `Shelly ${number}${detail ? ` · ${detail}` : ""}`;
+}
+
+function assignedShelly(device) {
+  if (!device || device.kind !== "terminal" || !device.shellyId) return null;
+  const candidate = state.devices.find(item => item.id === device.shellyId);
+  return candidate?.kind === "shelly" ? candidate : null;
+}
+
+function sanitizeShellyAssignments() {
+  const validShellyIds = new Set(getShellyDevices().map(device => device.id));
+  state.devices.forEach(device => {
+    if (device.kind === "shelly") {
+      device.assignmentColor = normalizeHexColor(device.assignmentColor);
+    }
+    if (device.kind === "terminal" && device.shellyId && !validShellyIds.has(device.shellyId)) {
+      device.shellyId = "";
+    }
+  });
+}
+
+function applyAssignmentColor(card, color) {
+  const base = normalizeHexColor(color);
+  const top = mixHexWithWhite(base, 0.68);
+  const bottom = mixHexWithWhite(base, 0.18);
+  card.classList.add("has-assignment-color");
+  card.style.background = `linear-gradient(${top}, ${bottom})`;
+  card.style.borderColor = base;
+  card.style.color = contrastTextColor(bottom);
+}
+
+function populateShellyAssignmentSelect(device) {
+  if (!els.editShellyAssignment) return;
+  const shellys = getShellyDevices();
+  const options = ['<option value="">Keine Shelly-Zuordnung</option>'];
+  shellys.forEach(shelly => {
+    options.push(`<option value="${escapeHtml(shelly.id)}">${escapeHtml(shellyDisplayName(shelly))}</option>`);
+  });
+  els.editShellyAssignment.innerHTML = options.join("");
+  els.editShellyAssignment.disabled = shellys.length === 0;
+  els.editShellyAssignment.value = device?.shellyId && shellys.some(item => item.id === device.shellyId)
+    ? device.shellyId
+    : "";
+  updateTerminalShellyPreview();
+}
+
+function updateTerminalShellyPreview() {
+  if (!els.editShellyAssignment || !els.terminalShellySwatch || !els.terminalShellyPreviewText) return;
+  const shelly = state.devices.find(item => item.id === els.editShellyAssignment.value && item.kind === "shelly");
+  if (!shelly) {
+    els.terminalShellySwatch.style.background = "#e5e7eb";
+    els.terminalShellyPreviewText.textContent = "Keine Shelly-Zuordnung";
+    return;
+  }
+  const color = normalizeHexColor(shelly.assignmentColor);
+  els.terminalShellySwatch.style.background = color;
+  els.terminalShellyPreviewText.textContent = `${shellyDisplayName(shelly)} · Farbe ${color.toUpperCase()}`;
+}
+
+function configureAssignmentEditor(device) {
+  const isShelly = device?.kind === "shelly";
+  const isTerminal = device?.kind === "terminal";
+
+  if (els.shellyColorSection) els.shellyColorSection.hidden = !isShelly;
+  if (els.terminalShellySection) els.terminalShellySection.hidden = !isTerminal;
+
+  if (isShelly && els.editShellyColor) {
+    const color = normalizeHexColor(device.assignmentColor);
+    els.editShellyColor.value = color;
+    if (els.editShellyColorValue) els.editShellyColorValue.textContent = color.toUpperCase();
+  }
+
+  if (isTerminal) populateShellyAssignmentSelect(device);
+}
+
+function applyEditAssignmentFields(device) {
+  if (!device) return;
+  if (device.kind === "shelly") {
+    device.assignmentColor = normalizeHexColor(els.editShellyColor?.value);
+  } else if (device.kind === "terminal") {
+    const selected = String(els.editShellyAssignment?.value || "");
+    const exists = state.devices.some(item => item.id === selected && item.kind === "shelly");
+    device.shellyId = exists ? selected : "";
+  }
 }
 
 function getRowDevices(rowIndex) {
@@ -1857,6 +2102,7 @@ function updateRowSelectors() {
 
 function render() {
   sanitizeBridges();
+  sanitizeShellyAssignments();
   updateRowSelectors();
   renderOverview();
   renderCabinet();
@@ -2246,6 +2492,14 @@ function renderCabinet() {
       card.draggable = false;
       card.style.gridColumn = `span ${spanUnits}`;
 
+      const linkedShelly = assignedShelly(device);
+      if (device.kind === "shelly") {
+        applyAssignmentColor(card, device.assignmentColor);
+      } else if (linkedShelly) {
+        applyAssignmentColor(card, linkedShelly.assignmentColor);
+        card.dataset.assignedShelly = linkedShelly.id;
+      }
+
       const bridgeTitles = bridgesForDevice(device.id).map((bridge, index) => {
         const partner = state.devices.find(item => item.id === bridgePartnerId(bridge, device.id));
         const number = state.bridges.findIndex(item => item.id === bridge.id) + 1;
@@ -2259,16 +2513,23 @@ function renderCabinet() {
         device.function && `Funktion: ${device.function}`,
         device.connected && `Angeschlossen: ${device.connected}`,
         device.note && `Notiz: ${device.note}`,
+        linkedShelly && `Zuordnung: ${shellyDisplayName(linkedShelly)}`,
+        device.kind === "shelly" && `Zuordnungsfarbe: ${normalizeHexColor(device.assignmentColor).toUpperCase()}`,
         ...bridgeTitles
       ].filter(Boolean).join("\n");
 
       const tileTitle = device.kind === "terminal"
         ? String(terminalNumber(device) ?? "?")
-        : (isNarrow ? "K" : device.label);
+        : (device.kind === "shelly"
+          ? `Shelly ${shellyNumber(device) ?? "?"}`
+          : (isNarrow ? "K" : device.label));
+      const tileMeta = device.kind === "shelly"
+        ? (device.circuit || (device.label.toLowerCase() !== "shelly" ? device.label : formatTe(device.widthTe)))
+        : (device.circuit || formatTe(device.widthTe));
 
       card.innerHTML = `
         <strong class="device-title">${escapeHtml(tileTitle)}</strong>
-        <span class="device-meta">${escapeHtml(device.circuit || formatTe(device.widthTe))}</span>
+        <span class="device-meta">${escapeHtml(tileMeta)}</span>
         <div class="device-actions">
           <button type="button" data-action="edit">Bearbeiten</button>
           <button type="button" data-action="delete">Löschen</button>
@@ -2499,6 +2760,7 @@ function renderTable() {
         device.function,
         device.connected,
         device.note,
+        assignedShelly(device) ? shellyDisplayName(assignedShelly(device)) : "",
         formatTe(device.widthTe),
         `reihe ${device.row + 1}`
       ].join(" ").toLowerCase().includes(term);
@@ -2515,10 +2777,19 @@ function renderTable() {
 
   rows.forEach(device => {
     const tr = document.createElement("tr");
+    const linkedShelly = assignedShelly(device);
+    const deviceDisplayName = device.kind === "terminal"
+      ? `Klemme ${terminalNumber(device) ?? "?"} · ${device.label}`
+      : (device.kind === "shelly"
+        ? shellyDisplayName(device)
+        : device.label);
+    const assignmentLine = linkedShelly
+      ? `<br><small>↳ ${escapeHtml(shellyDisplayName(linkedShelly))}</small>`
+      : "";
     tr.innerHTML = `
       <td>${device.row + 1}</td>
       <td>${escapeHtml(device.circuit || "–")}</td>
-      <td><strong>${escapeHtml(device.kind === "terminal" ? `Klemme ${terminalNumber(device) ?? "?"} · ${device.label}` : device.label)}</strong>${device.note ? `<br><small>${escapeHtml(device.note)}</small>` : ""}</td>
+      <td><strong>${escapeHtml(deviceDisplayName)}</strong>${assignmentLine}${device.note ? `<br><small>${escapeHtml(device.note)}</small>` : ""}</td>
       <td>${formatTe(device.widthTe)}</td>
       <td>${escapeHtml(device.function || "–")}</td>
       <td>${escapeHtml(device.connected || "–")}</td>
@@ -2567,7 +2838,9 @@ function addDevice() {
     circuit: els.circuitNumber.value.trim(),
     function: els.deviceFunction.value.trim(),
     connected: els.connectedLoad.value.trim(),
-    note: els.deviceNote.value.trim()
+    note: els.deviceNote.value.trim(),
+    assignmentColor: (option.dataset.kind || els.deviceType.value) === "shelly" ? DEFAULT_SHELLY_COLOR : "",
+    shellyId: ""
   });
 
   els.targetRow.value = String(row);
@@ -2674,6 +2947,11 @@ function deleteDevice(id, closeEditDialog = false) {
   if (!confirm(`„${device.label}“ wirklich löschen?`)) return false;
 
   state.devices = state.devices.filter(item => item.id !== id);
+  if (device.kind === "shelly") {
+    state.devices.forEach(item => {
+      if (item.kind === "terminal" && item.shellyId === id) item.shellyId = "";
+    });
+  }
   normalizeOrders();
 
   if (closeEditDialog && els.editDialog.open) {
@@ -2749,6 +3027,13 @@ function openEdit(id) {
       els.editDevicePosition.hidden = false;
       els.editDevicePosition.innerHTML = `Klemme <strong>${number}</strong> · Reihe <strong>${device.row + 1}</strong>`;
     }
+  } else if (device.kind === "shelly") {
+    const number = shellyNumber(device) ?? "?";
+    if (els.editDialogTitle) els.editDialogTitle.textContent = `Shelly ${number} bearbeiten`;
+    if (els.editDevicePosition) {
+      els.editDevicePosition.hidden = false;
+      els.editDevicePosition.innerHTML = `Reihe <strong>${device.row + 1}</strong> · Shelly <strong>${number}</strong>`;
+    }
   } else {
     if (els.editDialogTitle) els.editDialogTitle.textContent = "Gerät bearbeiten";
     if (els.editDevicePosition) {
@@ -2765,6 +3050,7 @@ function openEdit(id) {
   els.editFunction.value = device.function || "";
   els.editConnected.value = device.connected || "";
   els.editNote.value = device.note || "";
+  configureAssignmentEditor(device);
   renderBridgeEditor(device);
 
   els.editDialog.showModal();
@@ -2813,6 +3099,7 @@ function saveEdit(event) {
     device.function = els.editFunction.value.trim();
     device.connected = els.editConnected.value.trim();
     device.note = els.editNote.value.trim();
+    applyEditAssignmentFields(device);
     device.row = originalRow;
     restoreExactRowOrder(originalRow, originalRowOrder);
 
@@ -2837,6 +3124,7 @@ function saveEdit(event) {
   device.function = els.editFunction.value.trim();
   device.connected = els.editConnected.value.trim();
   device.note = els.editNote.value.trim();
+  applyEditAssignmentFields(device);
   newRowDevices.push(device);
 
   reindexRow(originalRow, oldRowDevices);
@@ -2946,7 +3234,13 @@ function normalizeImportedDevice(device, index) {
     circuit: String(device.circuit || ""),
     function: String(device.function || ""),
     connected: String(device.connected || ""),
-    note: String(device.note || "")
+    note: String(device.note || ""),
+    assignmentColor: kind === "shelly"
+      ? normalizeHexColor(device.assignmentColor || device.groupColor || device.color || DEFAULT_SHELLY_COLOR)
+      : "",
+    shellyId: kind === "terminal"
+      ? String(device.shellyId || device.assignedShellyId || "")
+      : ""
   };
 }
 
@@ -3094,6 +3388,11 @@ els.importInput.addEventListener("change", event => {
 });
 els.clearBtn.addEventListener("click", clearPlan);
 els.editForm.addEventListener("submit", saveEdit);
+els.editShellyColor?.addEventListener("input", () => {
+  const color = normalizeHexColor(els.editShellyColor.value);
+  if (els.editShellyColorValue) els.editShellyColorValue.textContent = color.toUpperCase();
+});
+els.editShellyAssignment?.addEventListener("change", updateTerminalShellyPreview);
 els.addBridgeBtn?.addEventListener("click", addBridgeFromEditor);
 els.bridgeList?.addEventListener("click", event => {
   const button = event.target.closest("[data-remove-bridge]");
