@@ -1261,6 +1261,27 @@ body.device-drag-active * {
   box-shadow: 0 2px 5px rgba(16, 24, 40, .22);
 }
 
+/* Freie / nicht belegte Klemmen werden bewusst grau und schraffiert dargestellt.
+   So bleibt sofort erkennbar, dass sie noch Reserve sind.
+   Wenn eine Shelly-Zuordnung vorhanden ist, zeigt ein farbiger Streifen oben die Zuordnung an. */
+.device[data-kind="terminal"].is-free {
+  background: repeating-linear-gradient(135deg, #f4f6f8 0 8px, #e1e6ec 8px 16px) !important;
+  color: #000 !important;
+  border-color: #9aa5b3;
+  box-shadow: inset 0 -12px 0 #397a31, 0 2px 5px rgba(16, 24, 40, .22);
+}
+.device[data-kind="terminal"].is-free .device-meta,
+.device[data-kind="terminal"].is-free .device-title {
+  color: #000 !important;
+}
+.device[data-kind="terminal"].is-free.has-assignment-color {
+  border-color: var(--assignment-color, #7c8798);
+  box-shadow: inset 0 4px 0 var(--assignment-color, #7c8798), inset 0 -12px 0 #397a31, 0 2px 5px rgba(16, 24, 40, .22);
+}
+.device[data-kind="terminal"].is-free.is-neutral {
+  box-shadow: inset 0 4px 0 var(--assignment-color, #7c8798), 0 2px 5px rgba(16, 24, 40, .22);
+}
+
 /* N-Klemmen bekommen unten einen deutlich sichtbaren Neutralleiter-Bereich.
    Die Zuordnungsfarbe des Shelly bleibt darüber vollständig erhalten. */
 .device[data-kind="terminal"].is-neutral::after {
@@ -1665,7 +1686,7 @@ body.device-drag-active * {
       <p class="eyebrow">GitHub-Pages-Prototyp</p>
       <div class="title-line">
         <h1>Schaltschrank-Planer</h1>
-        <span id="appVersion" class="version-badge">Version 2.9.4</span>
+        <span id="appVersion" class="version-badge">Version 2.9.5</span>
       </div>
       <p class="subtitle">Verteiler auswählen, Geräte einplanen und Stromkreise dokumentieren.</p>
     </div>
@@ -1933,7 +1954,7 @@ body.device-drag-active * {
   </dialog>
 
   <script>
-const APP_VERSION = "2.9.4";
+const APP_VERSION = "2.9.5";
 const STORAGE_KEY = "schaltschrank-planer-v8";
 const LEGACY_STORAGE_KEYS = [
   "schaltschrank-planer-v7",
@@ -2121,6 +2142,9 @@ function applyAssignmentColor(card, color) {
   const top = mixHexWithWhite(base, 0.68);
   const bottom = mixHexWithWhite(base, 0.18);
   card.classList.add("has-assignment-color");
+  card.style.setProperty("--assignment-color", base);
+  card.style.setProperty("--assignment-color-light", top);
+  card.style.setProperty("--assignment-color-dark", bottom);
   card.style.background = `linear-gradient(${top}, ${bottom})`;
   card.style.borderColor = base;
   card.style.color = contrastTextColor(bottom);
@@ -2622,9 +2646,11 @@ function renderCabinet() {
       const card = document.createElement("article");
       const isNarrow = device.widthTe < 0.75;
       const hasBridge = bridgesForDevice(device.id).length > 0;
-      const terminalStateClass = isNeutralTerminal(device)
-        ? " is-neutral"
-        : (isTerminalAssigned(device) ? " is-assigned" : "");
+      const terminalStateClass = device.kind === "terminal"
+        ? (isNeutralTerminal(device)
+          ? " is-neutral"
+          : (isTerminalAssigned(device) ? " is-assigned" : " is-free"))
+        : "";
       card.className = `device${isNarrow ? " is-narrow" : ""}${terminalStateClass}${hasBridge ? " has-bridge" : ""}`;
       card.dataset.id = device.id;
       card.dataset.kind = device.kind;
