@@ -1240,16 +1240,87 @@ body.device-drag-active * {
   opacity: .8;
 }
 
-/* Bei zugeordneten Klemmen zeigt ein schmaler unterer Statusstrich weiterhin,
-   ob die Klemme frei (grün), belegt (rot) oder N-Leiter (blau) ist. */
+/* Bei zugeordneten Klemmen bleibt der elektrische Status deutlich sichtbar.
+   Der untere Farbbalken ist bewusst groß genug, um auch auf Handy und PDF
+   sofort zwischen frei (grün), belegt (rot) und N-Leiter (blau) zu unterscheiden. */
 .device[data-kind="terminal"].has-assignment-color {
-  box-shadow: inset 0 -4px 0 #397a31, 0 2px 5px rgba(16, 24, 40, .22);
+  box-shadow: inset 0 -12px 0 #397a31, 0 2px 5px rgba(16, 24, 40, .22);
 }
 .device[data-kind="terminal"].has-assignment-color.is-assigned {
-  box-shadow: inset 0 -4px 0 #a8271d, 0 2px 5px rgba(16, 24, 40, .22);
+  box-shadow: inset 0 -12px 0 #a8271d, 0 2px 5px rgba(16, 24, 40, .22);
 }
 .device[data-kind="terminal"].has-assignment-color.is-neutral {
-  box-shadow: inset 0 -4px 0 #155fa8, 0 2px 5px rgba(16, 24, 40, .22);
+  box-shadow: inset 0 -12px 0 #155fa8, 0 2px 5px rgba(16, 24, 40, .22);
+}
+
+.color-palette {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: .38rem;
+  margin-top: .55rem;
+}
+
+.color-swatch-button {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  min-width: 0;
+  min-height: 28px;
+  border: 2px solid rgba(16, 24, 40, .16);
+  border-radius: 7px;
+  padding: 0;
+  background: var(--swatch-color);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.35);
+}
+
+.color-swatch-button:hover {
+  background: var(--swatch-color);
+  transform: translateY(-1px);
+}
+
+.color-swatch-button.is-selected {
+  border-color: #101828;
+  outline: 2px solid white;
+  box-shadow: 0 0 0 3px #101828, inset 0 0 0 1px rgba(255,255,255,.4);
+}
+
+.color-swatch-button.is-selected::after {
+  content: "✓";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--swatch-check, #102038);
+  font-size: .82rem;
+  font-weight: 900;
+  text-shadow: 0 1px 2px rgba(255,255,255,.65);
+}
+
+.color-palette-hint {
+  margin: .45rem 0 0;
+  color: var(--muted);
+  font-size: .74rem;
+}
+
+@media (max-width: 560px) {
+  .color-palette {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: .48rem;
+  }
+
+  .color-swatch-button {
+    min-height: 38px;
+  }
+
+  .device[data-kind="terminal"].has-assignment-color,
+  .device[data-kind="terminal"].has-assignment-color.is-assigned,
+  .device[data-kind="terminal"].has-assignment-color.is-neutral {
+    box-shadow: inset 0 -14px 0 var(--terminal-status-color, #397a31), 0 2px 5px rgba(16, 24, 40, .22);
+  }
+
+  .device[data-kind="terminal"].has-assignment-color { --terminal-status-color: #397a31; }
+  .device[data-kind="terminal"].has-assignment-color.is-assigned { --terminal-status-color: #a8271d; }
+  .device[data-kind="terminal"].has-assignment-color.is-neutral { --terminal-status-color: #155fa8; }
 }
 
 .bridge-editor {
@@ -1555,7 +1626,7 @@ body.device-drag-active * {
       <p class="eyebrow">GitHub-Pages-Prototyp</p>
       <div class="title-line">
         <h1>Schaltschrank-Planer</h1>
-        <span id="appVersion" class="version-badge">Version 2.9.0</span>
+        <span id="appVersion" class="version-badge">Version 2.9.1</span>
       </div>
       <p class="subtitle">Verteiler auswählen, Geräte einplanen und Stromkreise dokumentieren.</p>
     </div>
@@ -1773,7 +1844,10 @@ body.device-drag-active * {
           <strong>Shelly-Zuordnungsfarbe</strong>
           <small>Diese Farbe wird auch für alle diesem Shelly zugeordneten Klemmen verwendet.</small>
         </div>
-        <label for="editShellyColor">Farbe auswählen</label>
+        <label>Vorgefertigte Farben</label>
+        <div id="shellyColorPalette" class="color-palette" aria-label="Vorgefertigte Shelly-Farben"></div>
+        <p class="color-palette-hint">30 Farben zur schnellen Auswahl. Die aktuell gewählte Farbe ist markiert.</p>
+        <label for="editShellyColor">Eigene Farbe</label>
         <div class="color-picker-row">
           <input id="editShellyColor" type="color" value="#a7dff2">
           <span id="editShellyColorValue" class="color-value">#A7DFF2</span>
@@ -1820,7 +1894,7 @@ body.device-drag-active * {
   </dialog>
 
   <script>
-const APP_VERSION = "2.9.0";
+const APP_VERSION = "2.9.1";
 const STORAGE_KEY = "schaltschrank-planer-v8";
 const LEGACY_STORAGE_KEYS = [
   "schaltschrank-planer-v7",
@@ -1896,6 +1970,7 @@ const els = {
   shellyColorSection: document.querySelector("#shellyColorSection"),
   editShellyColor: document.querySelector("#editShellyColor"),
   editShellyColorValue: document.querySelector("#editShellyColorValue"),
+  shellyColorPalette: document.querySelector("#shellyColorPalette"),
   terminalShellySection: document.querySelector("#terminalShellySection"),
   editShellyAssignment: document.querySelector("#editShellyAssignment"),
   terminalShellyPreview: document.querySelector("#terminalShellyPreview"),
@@ -1934,6 +2009,15 @@ function uid() {
   return crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`;
 }
 
+
+const SHELLY_COLOR_PRESETS = [
+  "#e53935", "#ef5350", "#ff7043", "#fb8c00", "#f9a825",
+  "#fdd835", "#c0ca33", "#7cb342", "#43a047", "#00897b",
+  "#00acc1", "#039be5", "#1e88e5", "#3949ab", "#5e35b1",
+  "#8e24aa", "#d81b60", "#6d4c41", "#546e7a", "#455a64",
+  "#ff8a80", "#ffcc80", "#fff176", "#aed581", "#80cbc4",
+  "#80deea", "#90caf9", "#9fa8da", "#ce93d8", "#f48fb1"
+];
 
 function normalizeHexColor(value, fallback = DEFAULT_SHELLY_COLOR) {
   const color = String(value || "").trim();
@@ -2003,6 +2087,24 @@ function applyAssignmentColor(card, color) {
   card.style.color = contrastTextColor(bottom);
 }
 
+function renderShellyColorPalette(selectedColor = DEFAULT_SHELLY_COLOR) {
+  if (!els.shellyColorPalette) return;
+  const selected = normalizeHexColor(selectedColor);
+  els.shellyColorPalette.innerHTML = SHELLY_COLOR_PRESETS.map((color, index) => {
+    const normalized = normalizeHexColor(color);
+    const selectedClass = normalized === selected ? " is-selected" : "";
+    const check = contrastTextColor(normalized);
+    return `<button type="button" class="color-swatch-button${selectedClass}" data-shelly-color="${normalized}" title="Farbe ${index + 1}: ${normalized.toUpperCase()}" aria-label="Farbe ${index + 1}: ${normalized.toUpperCase()}" style="--swatch-color:${normalized};--swatch-check:${check}"></button>`;
+  }).join("");
+}
+
+function setShellyEditorColor(color) {
+  const normalized = normalizeHexColor(color);
+  if (els.editShellyColor) els.editShellyColor.value = normalized;
+  if (els.editShellyColorValue) els.editShellyColorValue.textContent = normalized.toUpperCase();
+  renderShellyColorPalette(normalized);
+}
+
 function populateShellyAssignmentSelect(device) {
   if (!els.editShellyAssignment) return;
   const shellys = getShellyDevices();
@@ -2039,9 +2141,7 @@ function configureAssignmentEditor(device) {
   if (els.terminalShellySection) els.terminalShellySection.hidden = !isTerminal;
 
   if (isShelly && els.editShellyColor) {
-    const color = normalizeHexColor(device.assignmentColor);
-    els.editShellyColor.value = color;
-    if (els.editShellyColorValue) els.editShellyColorValue.textContent = color.toUpperCase();
+    setShellyEditorColor(device.assignmentColor);
   }
 
   if (isTerminal) populateShellyAssignmentSelect(device);
@@ -3389,8 +3489,12 @@ els.importInput.addEventListener("change", event => {
 els.clearBtn.addEventListener("click", clearPlan);
 els.editForm.addEventListener("submit", saveEdit);
 els.editShellyColor?.addEventListener("input", () => {
-  const color = normalizeHexColor(els.editShellyColor.value);
-  if (els.editShellyColorValue) els.editShellyColorValue.textContent = color.toUpperCase();
+  setShellyEditorColor(els.editShellyColor.value);
+});
+els.shellyColorPalette?.addEventListener("click", event => {
+  const button = event.target.closest("[data-shelly-color]");
+  if (!button) return;
+  setShellyEditorColor(button.dataset.shellyColor);
 });
 els.editShellyAssignment?.addEventListener("change", updateTerminalShellyPreview);
 els.addBridgeBtn?.addEventListener("click", addBridgeFromEditor);
