@@ -796,6 +796,295 @@ dialog form {
   }
 }
 
+/* Tablet / iPad Bedienmodus ---------------------------------------------- */
+.tablet-toolbar,
+.tablet-backdrop,
+.tablet-drawer-heading,
+.tablet-sort-tip {
+  display: none;
+}
+
+body.tablet-ui {
+  padding-bottom: 82px;
+}
+
+body.tablet-ui .app-header {
+  padding: .9rem 1rem;
+}
+
+body.tablet-ui .app-shell {
+  display: block;
+  max-width: none;
+  padding: .75rem;
+}
+
+body.tablet-ui .workspace {
+  width: 100%;
+  min-width: 0;
+}
+
+body.tablet-ui .tablet-toolbar {
+  position: fixed;
+  right: max(10px, env(safe-area-inset-right));
+  bottom: max(10px, env(safe-area-inset-bottom));
+  left: max(10px, env(safe-area-inset-left));
+  z-index: 160;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  border: 1px solid rgba(16, 24, 40, .15);
+  border-radius: 16px;
+  background: rgba(255,255,255,.96);
+  box-shadow: 0 16px 42px rgba(16,24,40,.24);
+  padding: 7px;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+body.tablet-ui .tablet-toolbar button {
+  min-height: 54px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: white;
+  color: var(--text);
+  font-size: .82rem;
+  padding: .45rem .3rem;
+}
+
+body.tablet-ui .tablet-toolbar button.is-active,
+body.tablet-ui.tablet-sort-mode #tabletSortBtn {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: white;
+}
+
+body.tablet-ui .tablet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 170;
+  display: block;
+  background: rgba(16,24,40,.46);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .18s ease;
+}
+
+body.tablet-ui.tablet-drawer-open .tablet-backdrop {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+body.tablet-ui .sidebar {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 180;
+  display: block;
+  width: min(580px, 92vw);
+  max-width: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--bg);
+  box-shadow: 18px 0 50px rgba(16,24,40,.26);
+  padding: max(14px, env(safe-area-inset-top)) 14px max(90px, env(safe-area-inset-bottom));
+  transform: translateX(-105%);
+  transition: transform .22s ease;
+}
+
+body.tablet-ui.tablet-drawer-open .sidebar {
+  transform: translateX(0);
+}
+
+body.tablet-ui.tablet-drawer-open {
+  overflow: hidden;
+}
+
+body.tablet-ui .tablet-drawer-heading {
+  position: sticky;
+  top: -1px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid var(--line);
+  background: rgba(238,242,247,.96);
+  padding: .35rem .15rem .8rem;
+  margin-bottom: .75rem;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+body.tablet-ui .tablet-drawer-heading strong {
+  font-size: 1.15rem;
+}
+
+body.tablet-ui #tabletDrawerClose {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: white;
+  color: var(--text);
+  border: 1px solid var(--line);
+  font-size: 1.55rem;
+  padding: 0;
+}
+
+body.tablet-ui .sidebar .panel {
+  display: none;
+  margin: 0;
+  box-shadow: none;
+}
+
+body.tablet-ui .sidebar[data-tablet-panel="cabinet"] .tablet-panel-cabinet,
+body.tablet-ui .sidebar[data-tablet-panel="device"] .tablet-panel-device,
+body.tablet-ui .sidebar[data-tablet-panel="project"] .tablet-panel-project {
+  display: block;
+}
+
+body.tablet-ui button,
+body.tablet-ui .file-button,
+body.tablet-ui input,
+body.tablet-ui select,
+body.tablet-ui textarea {
+  min-height: 50px;
+  font-size: 16px;
+}
+
+body.tablet-ui .panel {
+  padding: 1rem;
+}
+
+body.tablet-ui .overview {
+  align-items: center;
+  margin-bottom: .75rem;
+}
+
+body.tablet-ui .metrics {
+  gap: .45rem;
+}
+
+body.tablet-ui .metric {
+  min-width: 94px;
+}
+
+body.tablet-ui .cabinet {
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
+  border-width: 7px;
+  padding: .65rem;
+}
+
+body.tablet-ui .rail-row {
+  grid-template-columns: 82px max-content 104px;
+  width: max-content;
+  min-width: 100%;
+  gap: .55rem;
+  padding: .6rem;
+}
+
+body.tablet-ui .row-label,
+body.tablet-ui .row-status {
+  position: sticky;
+  z-index: 30;
+  background: #f7f8fa;
+}
+
+body.tablet-ui .row-label {
+  left: 0;
+  padding-right: .25rem;
+}
+
+body.tablet-ui .row-status {
+  right: 0;
+  padding-left: .4rem;
+}
+
+body.tablet-ui .rail-grid {
+  min-height: 108px;
+  overflow: visible;
+  touch-action: pan-x pan-y;
+}
+
+body.tablet-ui .device {
+  touch-action: pan-x pan-y;
+  cursor: pointer;
+  padding-top: .5rem;
+}
+
+body.tablet-ui.tablet-sort-mode .device {
+  touch-action: none;
+  cursor: grab;
+}
+
+body.tablet-ui.tablet-sort-mode .cabinet {
+  outline: 4px solid rgba(36,99,235,.16);
+  outline-offset: 3px;
+}
+
+body.tablet-ui .device:not(.is-narrow) .device-actions [data-action="delete"] {
+  display: none;
+}
+
+body.tablet-ui .device:not(.is-narrow) .device-actions button {
+  min-height: 34px;
+  font-size: .72rem;
+}
+
+body.tablet-ui .device.is-narrow {
+  min-width: 18px;
+}
+
+body.tablet-ui dialog {
+  width: min(780px, calc(100vw - 42px));
+  max-width: none;
+  max-height: calc(100dvh - 42px);
+}
+
+body.tablet-ui dialog form {
+  max-height: calc(100dvh - 42px);
+  overflow-y: auto;
+}
+
+body.tablet-ui .color-swatch-button {
+  min-height: 40px;
+}
+
+body.tablet-ui .tablet-sort-tip {
+  position: sticky;
+  left: 12px;
+  z-index: 45;
+  width: max-content;
+  border-radius: 999px;
+  background: #1748b8;
+  color: white;
+  font-size: .78rem;
+  font-weight: 800;
+  margin: 0 0 .45rem;
+  padding: .44rem .75rem;
+  pointer-events: none;
+}
+
+body.tablet-ui.tablet-sort-mode .tablet-sort-tip {
+  display: block;
+}
+
+@media (orientation: portrait) {
+  body.tablet-ui .app-header {
+    align-items: stretch;
+    flex-direction: column;
+    gap: .75rem;
+  }
+  body.tablet-ui .header-actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 @page {
   size: A4 landscape;
   margin: 7mm;
@@ -822,7 +1111,11 @@ dialog form {
   #warningBox,
   .device-actions,
   .table-action,
-  #searchInput {
+  #searchInput,
+  .tablet-toolbar,
+  .tablet-backdrop,
+  .tablet-drawer-heading,
+  .tablet-sort-tip {
     display: none !important;
   }
 
@@ -997,6 +1290,22 @@ dialog form {
   .rail-grid {
     min-width: 0;
     overflow: hidden;
+  }
+
+  body.tablet-ui .rail-row {
+    width: auto !important;
+    min-width: 0 !important;
+    grid-template-columns: 76px minmax(0, 1fr) 102px;
+  }
+
+  body.tablet-ui .rail-grid {
+    min-width: 0 !important;
+    overflow: hidden !important;
+  }
+
+  body.tablet-ui .row-label,
+  body.tablet-ui .row-status {
+    position: static;
   }
 
   .device {
@@ -1304,6 +1613,41 @@ body.device-drag-active * {
   letter-spacing: .02em;
   pointer-events: none;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.25);
+}
+
+.terminal-connections-editor {
+  margin-top: 1rem;
+  padding: .9rem;
+  border: 1px solid #bfd2ea;
+  border-radius: 12px;
+  background: #f7fbff;
+}
+.terminal-connection-row {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: .65rem;
+  align-items: end;
+  margin-top: .6rem;
+}
+.terminal-connection-row label { margin-top: 0; }
+.terminal-connection-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 42px;
+  border-radius: 9px;
+  border: 1px solid #8da6c2;
+  background: white;
+  color: #101828;
+  font-weight: 900;
+}
+.terminal-connections-table { display: grid; gap: .18rem; min-width: 190px; }
+.terminal-connections-table span { display: block; line-height: 1.25; }
+.terminal-connections-table strong { display: inline-block; min-width: 1.3rem; }
+@media (max-width: 760px) {
+  .terminal-connection-row { grid-template-columns: 38px minmax(0, 1fr); }
+  .terminal-connection-number { width: 38px; height: 46px; }
 }
 
 .color-palette {
@@ -1686,7 +2030,7 @@ body.device-drag-active * {
       <p class="eyebrow">GitHub-Pages-Prototyp</p>
       <div class="title-line">
         <h1>Schaltschrank-Planer</h1>
-        <span id="appVersion" class="version-badge">Version 2.9.6</span>
+        <span id="appVersion" class="version-badge">Version 2.11.0</span>
       </div>
       <p class="subtitle">Verteiler auswählen, Geräte einplanen und Stromkreise dokumentieren.</p>
     </div>
@@ -1698,8 +2042,9 @@ body.device-drag-active * {
   </header>
 
   <main class="app-shell">
-    <aside class="sidebar">
-      <section class="panel">
+    <aside class="sidebar" data-tablet-panel="device">
+      <div class="tablet-drawer-heading"><strong id="tabletDrawerTitle">Gerät hinzufügen</strong><button id="tabletDrawerClose" type="button" aria-label="Tablet-Menü schließen">×</button></div>
+      <section class="panel tablet-panel-cabinet">
         <h2>1. Verteiler</h2>
 
         <label for="cabinetPreset">Bauform</label>
@@ -1728,7 +2073,7 @@ body.device-drag-active * {
         <button id="applyCabinetBtn" class="full-width">Verteiler übernehmen</button>
       </section>
 
-      <section class="panel">
+      <section class="panel tablet-panel-device">
         <h2>2. Gerät hinzufügen</h2>
 
         <label for="deviceType">Gerät</label>
@@ -1783,7 +2128,7 @@ body.device-drag-active * {
         <p class="hint">Alle Breiten werden in TE eingegeben. Beispiel: 5 mm entsprechen rund 0,28 TE. Bitte immer das Datenblatt des konkreten Geräts prüfen.</p>
       </section>
 
-      <section class="panel compact">
+      <section class="panel compact tablet-panel-project">
         <h2>Projektdatei</h2>
         <label class="file-button">
           JSON importieren
@@ -1817,6 +2162,7 @@ body.device-drag-active * {
 
       <div id="warningBox" class="warning hidden" role="status"></div>
 
+      <div class="tablet-sort-tip">Verschiebemodus aktiv · Kachel auf Kachel ziehen zum Tauschen</div>
       <section id="cabinet" class="cabinet" aria-label="Verteileransicht"></section>
 
       <section class="panel material-list" aria-labelledby="materialListTitle">
@@ -1862,6 +2208,15 @@ body.device-drag-active * {
     </section>
   </main>
 
+  <div id="tabletBackdrop" class="tablet-backdrop" aria-hidden="true"></div>
+  <nav class="tablet-toolbar" aria-label="Tablet Bedienung">
+    <button id="tabletPlanBtn" type="button" class="is-active">Plan</button>
+    <button id="tabletDeviceBtn" type="button">+ Gerät</button>
+    <button id="tabletCabinetBtn" type="button">Verteiler</button>
+    <button id="tabletProjectBtn" type="button">Datei</button>
+    <button id="tabletSortBtn" type="button">Verschieben</button>
+  </nav>
+
   <dialog id="editDialog">
     <form id="editForm">
       <div class="dialog-heading">
@@ -1893,8 +2248,29 @@ body.device-drag-active * {
       <label for="editFunction">Aufgabe / Funktion</label>
       <input id="editFunction" type="text" maxlength="120">
 
-      <label for="editConnected">Was ist angeschlossen?</label>
-      <input id="editConnected" type="text" maxlength="120">
+      <div id="genericConnectedSection">
+        <label for="editConnected">Was ist angeschlossen?</label>
+        <input id="editConnected" type="text" maxlength="120">
+      </div>
+
+      <section id="terminalConnectionsSection" class="terminal-connections-editor" hidden>
+        <div class="assignment-editor-heading">
+          <strong>Klemmenanschlüsse</strong>
+          <small>Drei Anschlussstellen der Klemme getrennt dokumentieren.</small>
+        </div>
+        <div class="terminal-connection-row">
+          <span class="terminal-connection-number">1</span>
+          <div><label for="editTerminalConnection1">Anschluss 1</label><input id="editTerminalConnection1" type="text" maxlength="160" placeholder="z. B. L vom Automat"></div>
+        </div>
+        <div class="terminal-connection-row">
+          <span class="terminal-connection-number">2</span>
+          <div><label for="editTerminalConnection2">Anschluss 2</label><input id="editTerminalConnection2" type="text" maxlength="160" placeholder="z. B. L zum Shelly"></div>
+        </div>
+        <div class="terminal-connection-row">
+          <span class="terminal-connection-number">3</span>
+          <div><label for="editTerminalConnection3">Anschluss 3</label><input id="editTerminalConnection3" type="text" maxlength="160" placeholder="z. B. L zum Schalter"></div>
+        </div>
+      </section>
 
       <label for="editNote">Notiz</label>
       <textarea id="editNote" rows="3" maxlength="300"></textarea>
@@ -1954,7 +2330,7 @@ body.device-drag-active * {
   </dialog>
 
   <script>
-const APP_VERSION = "2.9.6";
+const APP_VERSION = "2.11.0";
 const STORAGE_KEY = "schaltschrank-planer-v8";
 const LEGACY_STORAGE_KEYS = [
   "schaltschrank-planer-v7",
@@ -2025,7 +2401,12 @@ const els = {
   editRow: document.querySelector("#editRow"),
   editCircuit: document.querySelector("#editCircuit"),
   editFunction: document.querySelector("#editFunction"),
+  genericConnectedSection: document.querySelector("#genericConnectedSection"),
   editConnected: document.querySelector("#editConnected"),
+  terminalConnectionsSection: document.querySelector("#terminalConnectionsSection"),
+  editTerminalConnection1: document.querySelector("#editTerminalConnection1"),
+  editTerminalConnection2: document.querySelector("#editTerminalConnection2"),
+  editTerminalConnection3: document.querySelector("#editTerminalConnection3"),
   editNote: document.querySelector("#editNote"),
   shellyColorSection: document.querySelector("#shellyColorSection"),
   editShellyColor: document.querySelector("#editShellyColor"),
@@ -2043,7 +2424,16 @@ const els = {
   deleteEditBtn: document.querySelector("#deleteEditBtn"),
   closeEditBtn: document.querySelector("#closeEditBtn"),
   cancelEditBtn: document.querySelector("#cancelEditBtn"),
-  saveEditBtn: document.querySelector("#saveEditBtn")
+  saveEditBtn: document.querySelector("#saveEditBtn"),
+  tabletBackdrop: document.querySelector("#tabletBackdrop"),
+  tabletPlanBtn: document.querySelector("#tabletPlanBtn"),
+  tabletDeviceBtn: document.querySelector("#tabletDeviceBtn"),
+  tabletCabinetBtn: document.querySelector("#tabletCabinetBtn"),
+  tabletProjectBtn: document.querySelector("#tabletProjectBtn"),
+  tabletSortBtn: document.querySelector("#tabletSortBtn"),
+  tabletDrawerClose: document.querySelector("#tabletDrawerClose"),
+  tabletDrawerTitle: document.querySelector("#tabletDrawerTitle"),
+  sidebar: document.querySelector(".sidebar")
 };
 
 function roundTe(value) {
@@ -2263,6 +2653,57 @@ function updateRowSelectors() {
   }
 }
 
+function shouldUseTabletUi() {
+  const forced = new URLSearchParams(location.search).has("tablet");
+  const touchCapable = (navigator.maxTouchPoints || 0) > 1 || window.matchMedia("(pointer: coarse)").matches;
+  const tabletWidth = window.innerWidth >= 700 && window.innerWidth <= 1450;
+  return forced || (touchCapable && tabletWidth);
+}
+
+function updateTabletUiMode() {
+  const enabled = shouldUseTabletUi();
+  const changed = document.body.classList.contains("tablet-ui") !== enabled;
+  document.body.classList.toggle("tablet-ui", enabled);
+  if (!enabled) {
+    document.body.classList.remove("tablet-drawer-open", "tablet-sort-mode");
+    els.tabletBackdrop?.setAttribute("aria-hidden", "true");
+  }
+  if (changed && els.cabinet) renderCabinet();
+}
+
+function closeTabletDrawer() {
+  document.body.classList.remove("tablet-drawer-open");
+  els.tabletBackdrop?.setAttribute("aria-hidden", "true");
+  [els.tabletPlanBtn, els.tabletDeviceBtn, els.tabletCabinetBtn, els.tabletProjectBtn].forEach(button => button?.classList.remove("is-active"));
+  els.tabletPlanBtn?.classList.add("is-active");
+}
+
+function openTabletDrawer(panel) {
+  if (!document.body.classList.contains("tablet-ui")) return;
+  const titles = { cabinet: "Verteiler einstellen", device: "Gerät hinzufügen", project: "Projektdatei" };
+  if (els.sidebar) els.sidebar.dataset.tabletPanel = panel;
+  if (els.tabletDrawerTitle) els.tabletDrawerTitle.textContent = titles[panel] || "Planung";
+  document.body.classList.add("tablet-drawer-open");
+  els.tabletBackdrop?.setAttribute("aria-hidden", "false");
+  [els.tabletPlanBtn, els.tabletDeviceBtn, els.tabletCabinetBtn, els.tabletProjectBtn].forEach(button => button?.classList.remove("is-active"));
+  ({device: els.tabletDeviceBtn, cabinet: els.tabletCabinetBtn, project: els.tabletProjectBtn}[panel])?.classList.add("is-active");
+}
+
+function toggleTabletSortMode() {
+  if (!document.body.classList.contains("tablet-ui")) return;
+  closeTabletDrawer();
+  const active = document.body.classList.toggle("tablet-sort-mode");
+  if (els.tabletSortBtn) {
+    els.tabletSortBtn.textContent = active ? "✓ Verschieben" : "Verschieben";
+    els.tabletSortBtn.classList.toggle("is-active", active);
+  }
+}
+
+function tabletRailMinWidthPx() {
+  if (!document.body.classList.contains("tablet-ui")) return 0;
+  return Math.max(760, Math.round(state.cabinet.tePerRow * 64));
+}
+
 function render() {
   sanitizeBridges();
   sanitizeShellyAssignments();
@@ -2356,6 +2797,7 @@ function positionDragGhost(ghost, clientX, clientY) {
 
 function beginPointerDrag(event, card, deviceId) {
   if (event.button !== 0 || !event.isPrimary) return;
+  if (document.body.classList.contains("tablet-ui") && !document.body.classList.contains("tablet-sort-mode")) return;
   if (event.target instanceof Element && event.target.closest("button")) return;
 
   pointerDrag = {
@@ -2445,9 +2887,44 @@ function cancelPointerDrag(event) {
   pointerDrag = null;
 }
 
+function terminalConnectionValues(device) {
+  if (!device || device.kind !== "terminal") return ["", "", ""];
+  const values = Array.isArray(device.terminalConnections)
+    ? device.terminalConnections.slice(0, 3).map(value => String(value || ""))
+    : [];
+  while (values.length < 3) values.push("");
+  if (!values.some(value => value.trim()) && String(device.connected || "").trim()) {
+    values[0] = String(device.connected || "").trim();
+  }
+  return values;
+}
+
+function terminalConnectionsSummary(device) {
+  return terminalConnectionValues(device)
+    .map((value, index) => value.trim() ? `${index + 1}: ${value.trim()}` : "")
+    .filter(Boolean)
+    .join(" · ");
+}
+
+function syncTerminalConnected(device) {
+  if (!device || device.kind !== "terminal") return;
+  device.connected = terminalConnectionValues(device)
+    .map(value => value.trim())
+    .filter(Boolean)
+    .join(" | ");
+}
+
+function terminalConnectionsTableHtml(device) {
+  const values = terminalConnectionValues(device);
+  if (!values.some(value => value.trim())) return "–";
+  return `<div class="terminal-connections-table">${values.map((value, index) =>
+    `<span><strong>${index + 1}:</strong> ${escapeHtml(value.trim() || "–")}</span>`
+  ).join("")}</div>`;
+}
+
 function isTerminalAssigned(device) {
   if (device.kind !== "terminal") return false;
-  return [device.circuit, device.function, device.connected, device.note]
+  return [device.circuit, device.function, device.note, ...terminalConnectionValues(device)]
     .some(value => String(value || "").trim().length > 0);
 }
 
@@ -2618,6 +3095,8 @@ function renderCabinet() {
     grid.className = "rail-grid";
     grid.dataset.row = String(rowIndex);
     grid.style.gridTemplateColumns = `repeat(${capacityUnits}, minmax(0, 1fr))`;
+    const tabletMinWidth = tabletRailMinWidthPx();
+    grid.style.minWidth = tabletMinWidth ? `${tabletMinWidth}px` : "";
     grid.style.backgroundSize = `calc(100% / ${state.cabinet.tePerRow}) 100%, 100% 100%`;
 
     // Das Verschieben verwendet bewusst Pointer Events statt des nativen
@@ -2676,7 +3155,9 @@ function renderCabinet() {
         `Breite: ${formatTe(device.widthTe)}`,
         device.circuit && `Stromkreis: ${device.circuit}`,
         device.function && `Funktion: ${device.function}`,
-        device.connected && `Angeschlossen: ${device.connected}`,
+        device.kind === "terminal"
+          ? (terminalConnectionsSummary(device) && `Anschlüsse: ${terminalConnectionsSummary(device)}`)
+          : (device.connected && `Angeschlossen: ${device.connected}`),
         device.note && `Notiz: ${device.note}`,
         linkedShelly && `Zuordnung: ${shellyDisplayName(linkedShelly)}`,
         device.kind === "shelly" && `Zuordnungsfarbe: ${normalizeHexColor(device.assignmentColor).toUpperCase()}`,
@@ -2923,7 +3404,7 @@ function renderTable() {
         device.label,
         device.circuit,
         device.function,
-        device.connected,
+        device.kind === "terminal" ? terminalConnectionsSummary(device) : device.connected,
         device.note,
         assignedShelly(device) ? shellyDisplayName(assignedShelly(device)) : "",
         formatTe(device.widthTe),
@@ -2957,7 +3438,7 @@ function renderTable() {
       <td><strong>${escapeHtml(deviceDisplayName)}</strong>${assignmentLine}${device.note ? `<br><small>${escapeHtml(device.note)}</small>` : ""}</td>
       <td>${formatTe(device.widthTe)}</td>
       <td>${escapeHtml(device.function || "–")}</td>
-      <td>${escapeHtml(device.connected || "–")}</td>
+      <td>${device.kind === "terminal" ? terminalConnectionsTableHtml(device) : escapeHtml(device.connected || "–")}</td>
       <td><button type="button" class="table-action" data-edit="${device.id}">Bearbeiten</button></td>
     `;
     tr.querySelector("[data-edit]").addEventListener("click", () => openEdit(device.id));
@@ -3003,6 +3484,9 @@ function addDevice() {
     circuit: els.circuitNumber.value.trim(),
     function: els.deviceFunction.value.trim(),
     connected: els.connectedLoad.value.trim(),
+    terminalConnections: els.deviceType.selectedOptions[0]?.dataset.kind === "terminal"
+      ? [els.connectedLoad.value.trim(), "", ""]
+      : [],
     note: els.deviceNote.value.trim(),
     assignmentColor: (option.dataset.kind || els.deviceType.value) === "shelly" ? DEFAULT_SHELLY_COLOR : "",
     shellyId: ""
@@ -3213,7 +3697,23 @@ function openEdit(id) {
   els.editRow.value = device.row;
   els.editCircuit.value = device.circuit || "";
   els.editFunction.value = device.function || "";
-  els.editConnected.value = device.connected || "";
+
+  const isTerminal = device.kind === "terminal";
+  if (els.genericConnectedSection) els.genericConnectedSection.hidden = isTerminal;
+  if (els.terminalConnectionsSection) els.terminalConnectionsSection.hidden = !isTerminal;
+  if (isTerminal) {
+    const connections = terminalConnectionValues(device);
+    els.editTerminalConnection1.value = connections[0];
+    els.editTerminalConnection2.value = connections[1];
+    els.editTerminalConnection3.value = connections[2];
+    els.editConnected.value = "";
+  } else {
+    els.editConnected.value = device.connected || "";
+    els.editTerminalConnection1.value = "";
+    els.editTerminalConnection2.value = "";
+    els.editTerminalConnection3.value = "";
+  }
+
   els.editNote.value = device.note || "";
   configureAssignmentEditor(device);
   renderBridgeEditor(device);
@@ -3262,7 +3762,16 @@ function saveEdit(event) {
     device.widthTe = widthTe;
     device.circuit = els.editCircuit.value.trim();
     device.function = els.editFunction.value.trim();
-    device.connected = els.editConnected.value.trim();
+    if (device.kind === "terminal") {
+      device.terminalConnections = [
+        els.editTerminalConnection1.value.trim(),
+        els.editTerminalConnection2.value.trim(),
+        els.editTerminalConnection3.value.trim()
+      ];
+      syncTerminalConnected(device);
+    } else {
+      device.connected = els.editConnected.value.trim();
+    }
     device.note = els.editNote.value.trim();
     applyEditAssignmentFields(device);
     device.row = originalRow;
@@ -3287,7 +3796,16 @@ function saveEdit(event) {
   device.widthTe = widthTe;
   device.circuit = els.editCircuit.value.trim();
   device.function = els.editFunction.value.trim();
-  device.connected = els.editConnected.value.trim();
+  if (device.kind === "terminal") {
+    device.terminalConnections = [
+      els.editTerminalConnection1.value.trim(),
+      els.editTerminalConnection2.value.trim(),
+      els.editTerminalConnection3.value.trim()
+    ];
+    syncTerminalConnected(device);
+  } else {
+    device.connected = els.editConnected.value.trim();
+  }
   device.note = els.editNote.value.trim();
   applyEditAssignmentFields(device);
   newRowDevices.push(device);
@@ -3399,6 +3917,18 @@ function normalizeImportedDevice(device, index) {
     circuit: String(device.circuit || ""),
     function: String(device.function || ""),
     connected: String(device.connected || ""),
+    terminalConnections: kind === "terminal"
+      ? (() => {
+          const values = Array.isArray(device.terminalConnections)
+            ? device.terminalConnections.slice(0, 3).map(value => String(value || ""))
+            : [];
+          while (values.length < 3) values.push("");
+          if (!values.some(value => value.trim()) && String(device.connected || "").trim()) {
+            values[0] = String(device.connected || "").trim();
+          }
+          return values;
+        })()
+      : [],
     note: String(device.note || ""),
     assignmentColor: kind === "shelly"
       ? normalizeHexColor(device.assignmentColor || device.groupColor || device.color || DEFAULT_SHELLY_COLOR)
@@ -3425,6 +3955,7 @@ function loadFromLocalStorage() {
     };
 
     state.devices = data.devices.map(normalizeImportedDevice);
+    state.devices.forEach(syncTerminalConnected);
     state.bridges = Array.isArray(data.bridges)
       ? data.bridges.map((bridge, index) => ({
           id: String(bridge?.id || `bridge-import-${index}`),
@@ -3480,6 +4011,7 @@ async function importJson(file) {
     };
 
     state.devices = data.devices.map(normalizeImportedDevice);
+    state.devices.forEach(syncTerminalConnected);
     state.bridges = Array.isArray(data.bridges)
       ? data.bridges.map((bridge, index) => ({
           id: String(bridge?.id || `bridge-import-${index}`),
@@ -3582,6 +4114,20 @@ els.editDialog.addEventListener("close", () => {
   editPlacementSnapshot = null;
 });
 
+els.tabletPlanBtn?.addEventListener("click", closeTabletDrawer);
+els.tabletDeviceBtn?.addEventListener("click", () => openTabletDrawer("device"));
+els.tabletCabinetBtn?.addEventListener("click", () => openTabletDrawer("cabinet"));
+els.tabletProjectBtn?.addEventListener("click", () => openTabletDrawer("project"));
+els.tabletSortBtn?.addEventListener("click", toggleTabletSortMode);
+els.tabletDrawerClose?.addEventListener("click", closeTabletDrawer);
+els.tabletBackdrop?.addEventListener("click", closeTabletDrawer);
+window.addEventListener("resize", () => {
+  clearTimeout(window.__tabletUiResizeTimer);
+  window.__tabletUiResizeTimer = setTimeout(updateTabletUiMode, 120);
+});
+window.addEventListener("orientationchange", () => setTimeout(updateTabletUiMode, 180));
+
+updateTabletUiMode();
 syncDeviceTemplate();
 if (els.appVersion) {
   els.appVersion.textContent = `Version ${APP_VERSION}`;
