@@ -390,6 +390,17 @@ label {
   background: linear-gradient(#ffffff, #dbe7fa);
 }
 
+/* Automaten: unbelegt = grau schraffiert, belegt = gewählte Automatenfarbe. */
+.device[data-kind="ls"].is-free {
+  background: repeating-linear-gradient(135deg, #f5f6f8 0 10px, #dfe4ea 10px 20px) !important;
+  color: #000 !important;
+  border-color: #9aa5b3;
+  box-shadow: inset 0 10px 0 var(--assignment-color, #90caf9), 0 2px 5px rgba(16, 24, 40, .22);
+}
+.device[data-kind="ls"].is-free .device-title,
+.device[data-kind="ls"].is-free .device-meta { color: #000 !important; }
+.device[data-kind="ls"].is-assigned { box-shadow: 0 2px 5px rgba(16, 24, 40, .22); }
+
 .device[data-kind="surge"] {
   background: linear-gradient(#fff9f2, #ffd7ae);
   border-color: #a84f00;
@@ -2030,7 +2041,7 @@ body.device-drag-active * {
       <p class="eyebrow">GitHub-Pages-Prototyp</p>
       <div class="title-line">
         <h1>Schaltschrank-Planer</h1>
-        <span id="appVersion" class="version-badge">Version 2.11.2</span>
+        <span id="appVersion" class="version-badge">Version 2.12.0</span>
       </div>
       <p class="subtitle">Verteiler auswählen, Geräte einplanen und Stromkreise dokumentieren.</p>
     </div>
@@ -2272,6 +2283,15 @@ body.device-drag-active * {
         </div>
       </section>
 
+      <section id="breakerConnectionsSection" class="terminal-connections-editor" hidden>
+        <div class="assignment-editor-heading"><strong>Automatenanschlüsse</strong><small>Bis zu fünf eingeklemmte Drähte getrennt dokumentieren.</small></div>
+        <div class="terminal-connection-row"><span class="terminal-connection-number">1</span><div><label for="editBreakerConnection1">Anschluss 1</label><input id="editBreakerConnection1" type="text" maxlength="160" placeholder="z. B. Zuleitung / Abgang"></div></div>
+        <div class="terminal-connection-row"><span class="terminal-connection-number">2</span><div><label for="editBreakerConnection2">Anschluss 2</label><input id="editBreakerConnection2" type="text" maxlength="160"></div></div>
+        <div class="terminal-connection-row"><span class="terminal-connection-number">3</span><div><label for="editBreakerConnection3">Anschluss 3</label><input id="editBreakerConnection3" type="text" maxlength="160"></div></div>
+        <div class="terminal-connection-row"><span class="terminal-connection-number">4</span><div><label for="editBreakerConnection4">Anschluss 4</label><input id="editBreakerConnection4" type="text" maxlength="160"></div></div>
+        <div class="terminal-connection-row"><span class="terminal-connection-number">5</span><div><label for="editBreakerConnection5">Anschluss 5</label><input id="editBreakerConnection5" type="text" maxlength="160"></div></div>
+      </section>
+
       <label for="editNote">Notiz</label>
       <textarea id="editNote" rows="3" maxlength="300"></textarea>
 
@@ -2288,6 +2308,15 @@ body.device-drag-active * {
           <input id="editShellyColor" type="color" value="#a7dff2">
           <span id="editShellyColorValue" class="color-value">#A7DFF2</span>
         </div>
+      </section>
+
+      <section id="breakerColorSection" class="assignment-editor" hidden>
+        <div class="assignment-editor-heading"><strong>Automatenfarbe</strong><small>Belegte Automaten werden in dieser Farbe dargestellt. Freie Automaten bleiben grau schraffiert.</small></div>
+        <label>Vorgefertigte Farben</label>
+        <div id="breakerColorPalette" class="color-palette" aria-label="Vorgefertigte Automatenfarben"></div>
+        <p class="color-palette-hint">30 Farben zur schnellen Auswahl.</p>
+        <label for="editBreakerColor">Eigene Farbe</label>
+        <div class="color-picker-row"><input id="editBreakerColor" type="color" value="#90caf9"><span id="editBreakerColorValue" class="color-value">#90CAF9</span></div>
       </section>
 
       <section id="terminalShellySection" class="assignment-editor" hidden>
@@ -2330,7 +2359,7 @@ body.device-drag-active * {
   </dialog>
 
   <script>
-const APP_VERSION = "2.11.2";
+const APP_VERSION = "2.12.0";
 const STORAGE_KEY = "schaltschrank-planer-v8";
 const LEGACY_STORAGE_KEYS = [
   "schaltschrank-planer-v7",
@@ -2345,6 +2374,7 @@ const MM_PER_TE = 18;
 const GRID_UNITS_PER_TE = 100;
 const PHOENIX_PT25_TWIN_TE = 0.28;
 const DEFAULT_SHELLY_COLOR = "#a7dff2";
+const DEFAULT_BREAKER_COLOR = "#90caf9";
 
 const state = {
   cabinet: {
@@ -2407,11 +2437,21 @@ const els = {
   editTerminalConnection1: document.querySelector("#editTerminalConnection1"),
   editTerminalConnection2: document.querySelector("#editTerminalConnection2"),
   editTerminalConnection3: document.querySelector("#editTerminalConnection3"),
+  breakerConnectionsSection: document.querySelector("#breakerConnectionsSection"),
+  editBreakerConnection1: document.querySelector("#editBreakerConnection1"),
+  editBreakerConnection2: document.querySelector("#editBreakerConnection2"),
+  editBreakerConnection3: document.querySelector("#editBreakerConnection3"),
+  editBreakerConnection4: document.querySelector("#editBreakerConnection4"),
+  editBreakerConnection5: document.querySelector("#editBreakerConnection5"),
   editNote: document.querySelector("#editNote"),
   shellyColorSection: document.querySelector("#shellyColorSection"),
   editShellyColor: document.querySelector("#editShellyColor"),
   editShellyColorValue: document.querySelector("#editShellyColorValue"),
   shellyColorPalette: document.querySelector("#shellyColorPalette"),
+  breakerColorSection: document.querySelector("#breakerColorSection"),
+  editBreakerColor: document.querySelector("#editBreakerColor"),
+  editBreakerColorValue: document.querySelector("#editBreakerColorValue"),
+  breakerColorPalette: document.querySelector("#breakerColorPalette"),
   terminalShellySection: document.querySelector("#terminalShellySection"),
   editShellyAssignment: document.querySelector("#editShellyAssignment"),
   terminalShellyPreview: document.querySelector("#terminalShellyPreview"),
@@ -2558,6 +2598,22 @@ function setShellyEditorColor(color) {
   renderShellyColorPalette(normalized);
 }
 
+function renderBreakerColorPalette(selectedColor = DEFAULT_BREAKER_COLOR) {
+  if (!els.breakerColorPalette) return;
+  const selected = normalizeHexColor(selectedColor, DEFAULT_BREAKER_COLOR);
+  els.breakerColorPalette.innerHTML = SHELLY_COLOR_PRESETS.map((color, index) => {
+    const normalized = normalizeHexColor(color, DEFAULT_BREAKER_COLOR);
+    const selectedClass = normalized === selected ? " is-selected" : "";
+    return `<button type="button" class="color-swatch-button${selectedClass}" data-breaker-color="${normalized}" title="Farbe ${index + 1}: ${normalized.toUpperCase()}" aria-label="Farbe ${index + 1}: ${normalized.toUpperCase()}" style="--swatch-color:${normalized}"></button>`;
+  }).join("");
+}
+function setBreakerEditorColor(color) {
+  const normalized = normalizeHexColor(color, DEFAULT_BREAKER_COLOR);
+  if (els.editBreakerColor) els.editBreakerColor.value = normalized;
+  if (els.editBreakerColorValue) els.editBreakerColorValue.textContent = normalized.toUpperCase();
+  renderBreakerColorPalette(normalized);
+}
+
 function populateShellyAssignmentSelect(device) {
   if (!els.editShellyAssignment) return;
   const shellys = getShellyDevices();
@@ -2589,14 +2645,14 @@ function updateTerminalShellyPreview() {
 function configureAssignmentEditor(device) {
   const isShelly = device?.kind === "shelly";
   const isTerminal = device?.kind === "terminal";
+  const isBreaker = device?.kind === "ls";
 
   if (els.shellyColorSection) els.shellyColorSection.hidden = !isShelly;
+  if (els.breakerColorSection) els.breakerColorSection.hidden = !isBreaker;
   if (els.terminalShellySection) els.terminalShellySection.hidden = !isTerminal;
 
-  if (isShelly && els.editShellyColor) {
-    setShellyEditorColor(device.assignmentColor);
-  }
-
+  if (isShelly && els.editShellyColor) setShellyEditorColor(device.assignmentColor);
+  if (isBreaker && els.editBreakerColor) setBreakerEditorColor(device.breakerColor || DEFAULT_BREAKER_COLOR);
   if (isTerminal) populateShellyAssignmentSelect(device);
 }
 
@@ -2604,6 +2660,8 @@ function applyEditAssignmentFields(device) {
   if (!device) return;
   if (device.kind === "shelly") {
     device.assignmentColor = normalizeHexColor(els.editShellyColor?.value);
+  } else if (device.kind === "ls") {
+    device.breakerColor = normalizeHexColor(els.editBreakerColor?.value, DEFAULT_BREAKER_COLOR);
   } else if (device.kind === "terminal") {
     const selected = String(els.editShellyAssignment?.value || "");
     const exists = state.devices.some(item => item.id === selected && item.kind === "shelly");
@@ -2924,6 +2982,30 @@ function terminalConnectionsTableHtml(device) {
   ).join("")}</div>`;
 }
 
+function breakerConnectionValues(device) {
+  if (!device || device.kind !== "ls") return ["", "", "", "", ""];
+  const values = Array.isArray(device.breakerConnections) ? device.breakerConnections.slice(0, 5).map(value => String(value || "")) : [];
+  while (values.length < 5) values.push("");
+  if (!values.some(value => value.trim()) && String(device.connected || "").trim()) values[0] = String(device.connected || "").trim();
+  return values;
+}
+function breakerConnectionsSummary(device) {
+  return breakerConnectionValues(device).map((value, index) => value.trim() ? `${index + 1}: ${value.trim()}` : "").filter(Boolean).join(" · ");
+}
+function syncBreakerConnected(device) {
+  if (!device || device.kind !== "ls") return;
+  device.connected = breakerConnectionValues(device).map(value => value.trim()).filter(Boolean).join(" | ");
+}
+function breakerConnectionsTableHtml(device) {
+  const values = breakerConnectionValues(device);
+  if (!values.some(value => value.trim())) return "–";
+  return `<div class="terminal-connections-table">${values.map((value, index) => `<span><strong>${index + 1}:</strong> ${escapeHtml(value.trim() || "–")}</span>`).join("")}</div>`;
+}
+function isBreakerAssigned(device) {
+  if (device.kind !== "ls") return false;
+  return [device.circuit, device.function, device.note, ...breakerConnectionValues(device)].some(value => String(value || "").trim().length > 0);
+}
+
 function isTerminalAssigned(device) {
   if (device.kind !== "terminal") return false;
   return [device.circuit, device.function, device.note, ...terminalConnectionValues(device)]
@@ -3132,7 +3214,8 @@ function renderCabinet() {
           ? " is-neutral"
           : (isTerminalAssigned(device) ? " is-assigned" : " is-free"))
         : "";
-      card.className = `device${isNarrow ? " is-narrow" : ""}${terminalStateClass}${hasBridge ? " has-bridge" : ""}`;
+      const breakerStateClass = device.kind === "ls" ? (isBreakerAssigned(device) ? " is-assigned" : " is-free") : "";
+      card.className = `device${isNarrow ? " is-narrow" : ""}${terminalStateClass}${breakerStateClass}${hasBridge ? " has-bridge" : ""}`;
       card.dataset.id = device.id;
       card.dataset.kind = device.kind;
       card.draggable = false;
@@ -3141,6 +3224,8 @@ function renderCabinet() {
       const linkedShelly = assignedShelly(device);
       if (device.kind === "shelly") {
         applyAssignmentColor(card, device.assignmentColor);
+      } else if (device.kind === "ls") {
+        applyAssignmentColor(card, device.breakerColor || DEFAULT_BREAKER_COLOR);
       } else if (linkedShelly) {
         applyAssignmentColor(card, linkedShelly.assignmentColor);
         card.dataset.assignedShelly = linkedShelly.id;
@@ -3159,7 +3244,7 @@ function renderCabinet() {
         device.function && `Funktion: ${device.function}`,
         device.kind === "terminal"
           ? (terminalConnectionsSummary(device) && `Anschlüsse: ${terminalConnectionsSummary(device)}`)
-          : (device.connected && `Angeschlossen: ${device.connected}`),
+          : (device.kind === "ls" ? (breakerConnectionsSummary(device) && `Anschlüsse: ${breakerConnectionsSummary(device)}`) : (device.connected && `Angeschlossen: ${device.connected}`)),
         device.note && `Notiz: ${device.note}`,
         linkedShelly && `Zuordnung: ${shellyDisplayName(linkedShelly)}`,
         device.kind === "shelly" && `Zuordnungsfarbe: ${normalizeHexColor(device.assignmentColor).toUpperCase()}`,
@@ -3406,7 +3491,7 @@ function renderTable() {
         device.label,
         device.circuit,
         device.function,
-        device.kind === "terminal" ? terminalConnectionsSummary(device) : device.connected,
+        device.kind === "terminal" ? terminalConnectionsSummary(device) : (device.kind === "ls" ? breakerConnectionsSummary(device) : device.connected),
         device.note,
         assignedShelly(device) ? shellyDisplayName(assignedShelly(device)) : "",
         formatTe(device.widthTe),
@@ -3440,7 +3525,7 @@ function renderTable() {
       <td><strong>${escapeHtml(deviceDisplayName)}</strong>${assignmentLine}${device.note ? `<br><small>${escapeHtml(device.note)}</small>` : ""}</td>
       <td>${formatTe(device.widthTe)}</td>
       <td>${escapeHtml(device.function || "–")}</td>
-      <td>${device.kind === "terminal" ? terminalConnectionsTableHtml(device) : escapeHtml(device.connected || "–")}</td>
+      <td>${device.kind === "terminal" ? terminalConnectionsTableHtml(device) : (device.kind === "ls" ? breakerConnectionsTableHtml(device) : escapeHtml(device.connected || "–"))}</td>
       <td><button type="button" class="table-action" data-edit="${device.id}">Bearbeiten</button></td>
     `;
     tr.querySelector("[data-edit]").addEventListener("click", () => openEdit(device.id));
@@ -3489,8 +3574,12 @@ function addDevice() {
     terminalConnections: els.deviceType.selectedOptions[0]?.dataset.kind === "terminal"
       ? [els.connectedLoad.value.trim(), "", ""]
       : [],
+    breakerConnections: (option.dataset.kind || els.deviceType.value) === "ls"
+      ? [els.connectedLoad.value.trim(), "", "", "", ""]
+      : [],
     note: els.deviceNote.value.trim(),
     assignmentColor: (option.dataset.kind || els.deviceType.value) === "shelly" ? DEFAULT_SHELLY_COLOR : "",
+    breakerColor: (option.dataset.kind || els.deviceType.value) === "ls" ? DEFAULT_BREAKER_COLOR : "",
     shellyId: ""
   });
 
@@ -3685,6 +3774,12 @@ function openEdit(id) {
       els.editDevicePosition.hidden = false;
       els.editDevicePosition.innerHTML = `Reihe <strong>${device.row + 1}</strong> · Shelly <strong>${number}</strong>`;
     }
+  } else if (device.kind === "ls") {
+    if (els.editDialogTitle) els.editDialogTitle.textContent = "Automat bearbeiten";
+    if (els.editDevicePosition) {
+      els.editDevicePosition.hidden = false;
+      els.editDevicePosition.innerHTML = `Reihe <strong>${device.row + 1}</strong>`;
+    }
   } else {
     if (els.editDialogTitle) els.editDialogTitle.textContent = "Gerät bearbeiten";
     if (els.editDevicePosition) {
@@ -3701,19 +3796,32 @@ function openEdit(id) {
   els.editFunction.value = device.function || "";
 
   const isTerminal = device.kind === "terminal";
-  if (els.genericConnectedSection) els.genericConnectedSection.hidden = isTerminal;
+  const isBreaker = device.kind === "ls";
+  if (els.genericConnectedSection) els.genericConnectedSection.hidden = isTerminal || isBreaker;
   if (els.terminalConnectionsSection) els.terminalConnectionsSection.hidden = !isTerminal;
+  if (els.breakerConnectionsSection) els.breakerConnectionsSection.hidden = !isBreaker;
+
+  els.editTerminalConnection1.value = "";
+  els.editTerminalConnection2.value = "";
+  els.editTerminalConnection3.value = "";
+  [els.editBreakerConnection1, els.editBreakerConnection2, els.editBreakerConnection3, els.editBreakerConnection4, els.editBreakerConnection5].forEach(input => { if (input) input.value = ""; });
+
   if (isTerminal) {
     const connections = terminalConnectionValues(device);
     els.editTerminalConnection1.value = connections[0];
     els.editTerminalConnection2.value = connections[1];
     els.editTerminalConnection3.value = connections[2];
     els.editConnected.value = "";
+  } else if (isBreaker) {
+    const connections = breakerConnectionValues(device);
+    els.editBreakerConnection1.value = connections[0];
+    els.editBreakerConnection2.value = connections[1];
+    els.editBreakerConnection3.value = connections[2];
+    els.editBreakerConnection4.value = connections[3];
+    els.editBreakerConnection5.value = connections[4];
+    els.editConnected.value = "";
   } else {
     els.editConnected.value = device.connected || "";
-    els.editTerminalConnection1.value = "";
-    els.editTerminalConnection2.value = "";
-    els.editTerminalConnection3.value = "";
   }
 
   els.editNote.value = device.note || "";
@@ -3771,6 +3879,15 @@ function saveEdit(event) {
         els.editTerminalConnection3.value.trim()
       ];
       syncTerminalConnected(device);
+    } else if (device.kind === "ls") {
+      device.breakerConnections = [
+        els.editBreakerConnection1.value.trim(),
+        els.editBreakerConnection2.value.trim(),
+        els.editBreakerConnection3.value.trim(),
+        els.editBreakerConnection4.value.trim(),
+        els.editBreakerConnection5.value.trim()
+      ];
+      syncBreakerConnected(device);
     } else {
       device.connected = els.editConnected.value.trim();
     }
@@ -3805,6 +3922,15 @@ function saveEdit(event) {
       els.editTerminalConnection3.value.trim()
     ];
     syncTerminalConnected(device);
+  } else if (device.kind === "ls") {
+    device.breakerConnections = [
+      els.editBreakerConnection1.value.trim(),
+      els.editBreakerConnection2.value.trim(),
+      els.editBreakerConnection3.value.trim(),
+      els.editBreakerConnection4.value.trim(),
+      els.editBreakerConnection5.value.trim()
+    ];
+    syncBreakerConnected(device);
   } else {
     device.connected = els.editConnected.value.trim();
   }
@@ -3925,15 +4051,26 @@ function normalizeImportedDevice(device, index) {
             ? device.terminalConnections.slice(0, 3).map(value => String(value || ""))
             : [];
           while (values.length < 3) values.push("");
-          if (!values.some(value => value.trim()) && String(device.connected || "").trim()) {
-            values[0] = String(device.connected || "").trim();
-          }
+          if (!values.some(value => value.trim()) && String(device.connected || "").trim()) values[0] = String(device.connected || "").trim();
+          return values;
+        })()
+      : [],
+    breakerConnections: kind === "ls"
+      ? (() => {
+          const values = Array.isArray(device.breakerConnections)
+            ? device.breakerConnections.slice(0, 5).map(value => String(value || ""))
+            : [];
+          while (values.length < 5) values.push("");
+          if (!values.some(value => value.trim()) && String(device.connected || "").trim()) values[0] = String(device.connected || "").trim();
           return values;
         })()
       : [],
     note: String(device.note || ""),
     assignmentColor: kind === "shelly"
       ? normalizeHexColor(device.assignmentColor || device.groupColor || device.color || DEFAULT_SHELLY_COLOR)
+      : "",
+    breakerColor: kind === "ls"
+      ? normalizeHexColor(device.breakerColor || device.assignmentColor || device.color || DEFAULT_BREAKER_COLOR, DEFAULT_BREAKER_COLOR)
       : "",
     shellyId: kind === "terminal"
       ? String(device.shellyId || device.assignedShellyId || "")
@@ -3958,6 +4095,7 @@ function loadFromLocalStorage() {
 
     state.devices = data.devices.map(normalizeImportedDevice);
     state.devices.forEach(syncTerminalConnected);
+    state.devices.forEach(syncBreakerConnected);
     state.bridges = Array.isArray(data.bridges)
       ? data.bridges.map((bridge, index) => ({
           id: String(bridge?.id || `bridge-import-${index}`),
@@ -4014,6 +4152,7 @@ async function importJson(file) {
 
     state.devices = data.devices.map(normalizeImportedDevice);
     state.devices.forEach(syncTerminalConnected);
+    state.devices.forEach(syncBreakerConnected);
     state.bridges = Array.isArray(data.bridges)
       ? data.bridges.map((bridge, index) => ({
           id: String(bridge?.id || `bridge-import-${index}`),
@@ -4094,6 +4233,12 @@ els.shellyColorPalette?.addEventListener("click", event => {
   const button = event.target.closest("[data-shelly-color]");
   if (!button) return;
   setShellyEditorColor(button.dataset.shellyColor);
+});
+els.editBreakerColor?.addEventListener("input", () => { setBreakerEditorColor(els.editBreakerColor.value); });
+els.breakerColorPalette?.addEventListener("click", event => {
+  const button = event.target.closest("[data-breaker-color]");
+  if (!button) return;
+  setBreakerEditorColor(button.dataset.breakerColor);
 });
 els.editShellyAssignment?.addEventListener("change", updateTerminalShellyPreview);
 els.addBridgeBtn?.addEventListener("click", addBridgeFromEditor);
