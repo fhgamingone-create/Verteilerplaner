@@ -2041,7 +2041,7 @@ body.device-drag-active * {
       <p class="eyebrow">GitHub-Pages-Prototyp</p>
       <div class="title-line">
         <h1>Schaltschrank-Planer</h1>
-        <span id="appVersion" class="version-badge">Version 2.12.2</span>
+        <span id="appVersion" class="version-badge">Version 2.13.0</span>
       </div>
       <p class="subtitle">Verteiler auswählen, Geräte einplanen und Stromkreise dokumentieren.</p>
     </div>
@@ -2359,7 +2359,7 @@ body.device-drag-active * {
   </dialog>
 
   <script>
-const APP_VERSION = "2.12.2";
+const APP_VERSION = "2.13.0";
 const STORAGE_KEY = "schaltschrank-planer-v8";
 const LEGACY_STORAGE_KEYS = [
   "schaltschrank-planer-v7",
@@ -2383,7 +2383,10 @@ const state = {
     tePerRow: 12
   },
   devices: [],
-  bridges: []
+  bridges: [],
+  // Zuletzt exportierte Projekt-Revision. Ein neuer Plan startet bei 1.0.0,
+  // damit der erste Export automatisch v1.0.1 erhält.
+  projectVersion: "1.0.0"
 };
 
 let pointerDrag = null;
@@ -4014,6 +4017,18 @@ function syncDeviceTemplate() {
   }
 }
 
+function normalizeProjectVersion(value) {
+  const match = String(value || "").trim().match(/^v?(\d+)\.(\d+)\.(\d+)$/i);
+  if (!match) return "1.0.0";
+  return `${Number(match[1])}.${Number(match[2])}.${Number(match[3])}`;
+}
+
+function nextProjectVersion(value) {
+  const normalized = normalizeProjectVersion(value);
+  const [major, minor, patch] = normalized.split(".").map(Number);
+  return `${major}.${minor}.${patch + 1}`;
+}
+
 function saveToLocalStorage() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -4110,6 +4125,7 @@ function loadFromLocalStorage() {
       rows: Math.max(1, Number(data.cabinet.rows) || 5),
       tePerRow: normalizeCabinetTe(data.cabinet.tePerRow || 12)
     };
+    state.projectVersion = normalizeProjectVersion(data.projectVersion || data.project?.version || "1.0.0");
 
     state.devices = data.devices.map(normalizeImportedDevice);
     state.devices.forEach(syncTerminalConnected);
@@ -4133,12 +4149,16 @@ function loadFromLocalStorage() {
 }
 
 function exportJson() {
+  const exportVersion = nextProjectVersion(state.projectVersion);
   const payload = JSON.stringify({
     app: "Schaltschrank-Planer",
     version: APP_VERSION,
+    projectVersion: exportVersion,
     measurement: "TE",
     exportedAt: new Date().toISOString(),
-    ...state
+    cabinet: state.cabinet,
+    devices: state.devices,
+    bridges: state.bridges
   }, null, 2);
 
   const blob = new Blob([payload], { type: "application/json" });
@@ -4150,9 +4170,14 @@ function exportJson() {
     .replace(/^-|-$/g, "") || "verteiler";
 
   link.href = url;
-  link.download = `${safeName}.json`;
+  link.download = `${safeName}-v${exportVersion}.json`;
   link.click();
   URL.revokeObjectURL(url);
+
+  // Erst nach dem Export wird diese Revision zum aktuellen Projektstand.
+  // Der nächste Export zählt dann automatisch weiter.
+  state.projectVersion = exportVersion;
+  saveToLocalStorage();
 }
 
 async function importJson(file) {
@@ -4167,6 +4192,7 @@ async function importJson(file) {
       rows: Math.max(1, Number(data.cabinet.rows) || 1),
       tePerRow: normalizeCabinetTe(data.cabinet.tePerRow || 12)
     };
+    state.projectVersion = normalizeProjectVersion(data.projectVersion || data.project?.version || "1.0.0");
 
     state.devices = data.devices.map(normalizeImportedDevice);
     state.devices.forEach(syncTerminalConnected);
