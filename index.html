@@ -2030,7 +2030,7 @@ body.device-drag-active * {
       <p class="eyebrow">GitHub-Pages-Prototyp</p>
       <div class="title-line">
         <h1>Schaltschrank-Planer</h1>
-        <span id="appVersion" class="version-badge">Version 2.11.1</span>
+        <span id="appVersion" class="version-badge">Version 2.11.2</span>
       </div>
       <p class="subtitle">Verteiler auswählen, Geräte einplanen und Stromkreise dokumentieren.</p>
     </div>
@@ -2330,7 +2330,7 @@ body.device-drag-active * {
   </dialog>
 
   <script>
-const APP_VERSION = "2.11.1";
+const APP_VERSION = "2.11.2";
 const STORAGE_KEY = "schaltschrank-planer-v8";
 const LEGACY_STORAGE_KEYS = [
   "schaltschrank-planer-v7",
@@ -2900,8 +2900,9 @@ function terminalConnectionValues(device) {
 }
 
 function terminalConnectionsSummary(device) {
+  const labels = ["Oben", "Mitte", "Unten"];
   return terminalConnectionValues(device)
-    .map((value, index) => value.trim() ? `${index + 1}: ${value.trim()}` : "")
+    .map((value, index) => value.trim() ? `${labels[index]}: ${value.trim()}` : "")
     .filter(Boolean)
     .join(" · ");
 }
@@ -2916,9 +2917,10 @@ function syncTerminalConnected(device) {
 
 function terminalConnectionsTableHtml(device) {
   const values = terminalConnectionValues(device);
+  const labels = ["Oben", "Mitte", "Unten"];
   if (!values.some(value => value.trim())) return "–";
   return `<div class="terminal-connections-table">${values.map((value, index) =>
-    `<span><strong>${index + 1}:</strong> ${escapeHtml(value.trim() || "–")}</span>`
+    `<span><strong>${labels[index]}:</strong> ${escapeHtml(value.trim() || "–")}</span>`
   ).join("")}</div>`;
 }
 
