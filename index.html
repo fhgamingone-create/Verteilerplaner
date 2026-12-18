@@ -2041,7 +2041,7 @@ body.device-drag-active * {
       <p class="eyebrow">GitHub-Pages-Prototyp</p>
       <div class="title-line">
         <h1>Schaltschrank-Planer</h1>
-        <span id="appVersion" class="version-badge">Version 2.12.1</span>
+        <span id="appVersion" class="version-badge">Version 2.12.2</span>
       </div>
       <p class="subtitle">Verteiler auswählen, Geräte einplanen und Stromkreise dokumentieren.</p>
     </div>
@@ -2229,7 +2229,7 @@ body.device-drag-active * {
   </nav>
 
   <dialog id="editDialog">
-    <form id="editForm">
+    <form id="editForm" autocomplete="off">
       <div class="dialog-heading">
         <div>
           <h2 id="editDialogTitle">Gerät bearbeiten</h2>
@@ -2240,7 +2240,7 @@ body.device-drag-active * {
       <input id="editId" type="hidden">
 
       <label for="editLabel">Bezeichnung</label>
-      <input id="editLabel" type="text" maxlength="80" required>
+      <input id="editLabel" type="text" maxlength="80" required autocomplete="off">
 
       <div class="two-columns">
         <div>
@@ -2254,14 +2254,14 @@ body.device-drag-active * {
       </div>
 
       <label for="editCircuit">Stromkreis</label>
-      <input id="editCircuit" type="text" maxlength="30">
+      <input id="editCircuit" type="text" maxlength="30" autocomplete="off">
 
       <label for="editFunction">Aufgabe / Funktion</label>
-      <input id="editFunction" type="text" maxlength="120">
+      <input id="editFunction" type="text" maxlength="120" autocomplete="off">
 
       <div id="genericConnectedSection">
         <label for="editConnected">Was ist angeschlossen?</label>
-        <input id="editConnected" type="text" maxlength="120">
+        <input id="editConnected" type="text" maxlength="120" autocomplete="off">
       </div>
 
       <section id="terminalConnectionsSection" class="terminal-connections-editor" hidden>
@@ -2271,29 +2271,29 @@ body.device-drag-active * {
         </div>
         <div class="terminal-connection-row">
           <span class="terminal-connection-number">1</span>
-          <div><label for="editTerminalConnection1">Anschluss oben</label><input id="editTerminalConnection1" type="text" maxlength="160" placeholder="z. B. L vom Automat"></div>
+          <div><label for="editTerminalConnection1">Anschluss oben</label><input id="editTerminalConnection1" type="text" maxlength="160" placeholder="z. B. L vom Automat" autocomplete="off"></div>
         </div>
         <div class="terminal-connection-row">
           <span class="terminal-connection-number">2</span>
-          <div><label for="editTerminalConnection2">Anschluss mitte</label><input id="editTerminalConnection2" type="text" maxlength="160" placeholder="z. B. L zum Shelly"></div>
+          <div><label for="editTerminalConnection2">Anschluss mitte</label><input id="editTerminalConnection2" type="text" maxlength="160" placeholder="z. B. L zum Shelly" autocomplete="off"></div>
         </div>
         <div class="terminal-connection-row">
           <span class="terminal-connection-number">3</span>
-          <div><label for="editTerminalConnection3">Anschluss unten</label><input id="editTerminalConnection3" type="text" maxlength="160" placeholder="z. B. L zum Schalter"></div>
+          <div><label for="editTerminalConnection3">Anschluss unten</label><input id="editTerminalConnection3" type="text" maxlength="160" placeholder="z. B. L zum Schalter" autocomplete="off"></div>
         </div>
       </section>
 
       <section id="breakerConnectionsSection" class="terminal-connections-editor" hidden>
         <div class="assignment-editor-heading"><strong>Automatenanschlüsse</strong><small>Bis zu fünf eingeklemmte Drähte getrennt dokumentieren.</small></div>
-        <div class="terminal-connection-row"><span class="terminal-connection-number">1</span><div><label for="editBreakerConnection1">Anschluss 1</label><input id="editBreakerConnection1" type="text" maxlength="160" placeholder="z. B. Zuleitung / Abgang"></div></div>
-        <div class="terminal-connection-row"><span class="terminal-connection-number">2</span><div><label for="editBreakerConnection2">Anschluss 2</label><input id="editBreakerConnection2" type="text" maxlength="160"></div></div>
-        <div class="terminal-connection-row"><span class="terminal-connection-number">3</span><div><label for="editBreakerConnection3">Anschluss 3</label><input id="editBreakerConnection3" type="text" maxlength="160"></div></div>
-        <div class="terminal-connection-row"><span class="terminal-connection-number">4</span><div><label for="editBreakerConnection4">Anschluss 4</label><input id="editBreakerConnection4" type="text" maxlength="160"></div></div>
-        <div class="terminal-connection-row"><span class="terminal-connection-number">5</span><div><label for="editBreakerConnection5">Anschluss 5</label><input id="editBreakerConnection5" type="text" maxlength="160"></div></div>
+        <div class="terminal-connection-row"><span class="terminal-connection-number">1</span><div><label for="editBreakerConnection1">Anschluss 1</label><input id="editBreakerConnection1" type="text" maxlength="160" placeholder="z. B. Zuleitung / Abgang" autocomplete="off"></div></div>
+        <div class="terminal-connection-row"><span class="terminal-connection-number">2</span><div><label for="editBreakerConnection2">Anschluss 2</label><input id="editBreakerConnection2" type="text" maxlength="160" autocomplete="off"></div></div>
+        <div class="terminal-connection-row"><span class="terminal-connection-number">3</span><div><label for="editBreakerConnection3">Anschluss 3</label><input id="editBreakerConnection3" type="text" maxlength="160" autocomplete="off"></div></div>
+        <div class="terminal-connection-row"><span class="terminal-connection-number">4</span><div><label for="editBreakerConnection4">Anschluss 4</label><input id="editBreakerConnection4" type="text" maxlength="160" autocomplete="off"></div></div>
+        <div class="terminal-connection-row"><span class="terminal-connection-number">5</span><div><label for="editBreakerConnection5">Anschluss 5</label><input id="editBreakerConnection5" type="text" maxlength="160" autocomplete="off"></div></div>
       </section>
 
       <label for="editNote">Notiz</label>
-      <textarea id="editNote" rows="3" maxlength="300"></textarea>
+      <textarea id="editNote" rows="3" maxlength="300" autocomplete="off"></textarea>
 
       <section id="shellyColorSection" class="assignment-editor" hidden>
         <div class="assignment-editor-heading">
@@ -2359,7 +2359,7 @@ body.device-drag-active * {
   </dialog>
 
   <script>
-const APP_VERSION = "2.12.1";
+const APP_VERSION = "2.12.2";
 const STORAGE_KEY = "schaltschrank-planer-v8";
 const LEGACY_STORAGE_KEYS = [
   "schaltschrank-planer-v7",
@@ -2475,6 +2475,22 @@ const els = {
   tabletDrawerTitle: document.querySelector("#tabletDrawerTitle"),
   sidebar: document.querySelector(".sidebar")
 };
+
+// Browser-Autovervollständigung für Planungsfelder deaktivieren.
+// Besonders Safari auf iPad merkt sich sonst frühere Anschlussbezeichnungen.
+function disablePlanningAutocomplete() {
+  const fields = document.querySelectorAll(
+    '#editForm input[type="text"], #editForm textarea, #deviceFunction, #connectedLoad, #deviceNote, #circuitNumber'
+  );
+  fields.forEach((field, index) => {
+    field.setAttribute('autocomplete', 'off');
+    field.setAttribute('autocorrect', 'off');
+    field.setAttribute('spellcheck', 'false');
+    // Ein eindeutiger Name verhindert zusätzlich, dass Browser Formularwerte
+    // verschiedener Geräte als dasselbe Feld behandeln.
+    if (!field.name) field.name = `planner-field-${index}-${field.id || 'text'}`;
+  });
+}
 
 function roundTe(value) {
   return Math.round(Number(value) * 100) / 100;
@@ -4281,6 +4297,7 @@ syncDeviceTemplate();
 if (els.appVersion) {
   els.appVersion.textContent = `Version ${APP_VERSION}`;
 }
+disablePlanningAutocomplete();
 
 loadFromLocalStorage();
 render();
